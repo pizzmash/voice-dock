@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+npm-debug.log*
+
+# Locally generated verification executables
+dist/VoiceDock.Tests.exe
+dist/VoiceDock.CaptureTests.exe

@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><title>VoiceDock local receiver fixture</title>
+<script type="module">
+const context = new AudioContext({sampleRate:48000});
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const peers = [];
+async function connect(streams, received) {
+  const sender = new RTCPeerConnection({iceServers:[]});
+  const receiver = new RTCPeerConnection({iceServers:[]});
+  peers.push(sender, receiver);
+  const pending = [];
+  async function offer(peer, description) {
+    await peer.setLocalDescription(description);
+    if (peer.iceGatheringState !== 'complete') {
+      await new Promise(resolve => peer.addEventListener('icegatheringstatechange', function check() {
+        if (peer.iceGatheringState === 'complete') {
+          peer.removeEventListener('icegatheringstatechange', check);
+          resolve();
+        }
+      }));
+    }
+    return peer.localDescription;
+  }
+  streams.forEach(stream => sender.addTrack(stream.getAudioTracks()[0], stream));
+  receiver.ontrack = event => pending.push(received(event));
+  await receiver.setRemoteDescription(await offer(sender, await sender.createOffer()));
+  await sender.setRemoteDescription(await offer(receiver, await receiver.createAnswer()));
+  await Promise.all(pending);
+  return receiver;
+}
+window.fixture = (async () => {
+  await context.resume();
+  const ids = new Map();
+  const streams = [600,1500].map((frequency, index) => {
+    const oscillator = context.createOscillator();
+    oscillator.frequency.value = frequency;
+    const level = context.createGain();
+    level.gain.value = 0.1;
+    const dest = context.createMediaStreamDestination();
+    oscillator.connect(level).connect(dest);
+    oscillator.start();
+    ids.set(dest.stream.id, 'fixture-' + index);
+    return dest.stream;
+  });
+  const receiver = await connect(streams, event => {
+    const element = document.createElement('audio');
+    element.srcObject = event.streams[0];
+    element.dataset.fixtureId = ids.get(event.streams[0].id);
+    element.muted = true;
+    document.body.append(element);
+    return element.play();
+  });
+  // This fixture owns the connection and assigns its own symbolic participant IDs.
+  window.fixtureReceivers = () => receiver.getReceivers().map(r => ({
+    id: receiverIds.get(r.track.id),
+    stream: new MediaStream([r.track])
+  }));
+  const receiverIds = new Map([...document.querySelectorAll('audio')].map(el =>
+    [el.srcObject.getAudioTracks()[0].id, el.dataset.fixtureId]));
+  return receiver.getReceivers().length;
+})();
+</script>
