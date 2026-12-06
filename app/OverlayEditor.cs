@@ -27,34 +27,34 @@ namespace VoiceDock
         internal OverlayEditor(Studio studio,string keyPath){
             this.keyPath=keyPath;
             this.studio=studio;Load();
-            var title=Ui.Columns(-1,0);Ui.At(title,Ui.Text("プレビュー",14,"#F3F7F2",true),0);Ui.At(title,previewMode,1);
+            var title=Ui.Columns(-1,0);Ui.At(title,Ui.Text(Localize.T("プレビュー"),14,"#F3F7F2",true),0);Ui.At(title,previewMode,1);
             var sample=new ScrollViewer{Content=stage,MaxHeight=260,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};
             preview=Ui.Box(Ui.Col(title,sample.Margin(0,14,0,0)),"#253B38",18,10,false);Children.Add(preview);
-            copy=Ui.Button("URL をコピー",delegate{if(studio.ObsUrl.Length!=0){try{Clipboard.SetText(studio.ObsUrl+"/overlay");copied.Text="コピーしました";}catch(System.Runtime.InteropServices.ExternalException){copied.Text="もう一度コピーしてください";}}},0xE8C8,true);
-            launch=Ui.Button("ブラウザーで確認",delegate{if(address.Text.Length>0)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(studio.ObsUrl+"/overlay"){UseShellExecute=true});});
-            address.ToolTip="「URL をコピー」で OBS に貼り付ける完全な URL を取得します。";
-            var urls=Ui.Columns(-1,0,0);Ui.At(urls,Ui.Box(address,"#F7F9F6",8,5),0);Ui.At(urls,copy.Margin(8),1);Ui.At(urls,launch.Margin(8),2);Ui.Name(address,"オーバーレイ URL");
-            Children.Add(Ui.Box(Ui.Col(Ui.Row(Ui.Text("ブラウザソース URL",13,Ui.Ink,true),copied.Margin(10)),urls.Margin(0,7)),Ui.Paper,14).Margin(0,10));
+            copy=Ui.Button(Localize.T("URL をコピー"),delegate{if(studio.ObsUrl.Length!=0){try{Clipboard.SetText(studio.ObsUrl+"/overlay");copied.Text=Localize.T("コピーしました");}catch(System.Runtime.InteropServices.ExternalException){copied.Text=Localize.T("もう一度コピーしてください");}}},0xE8C8,true);
+            launch=Ui.Button(Localize.T("ブラウザーで確認"),delegate{if(address.Text.Length>0)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(studio.ObsUrl+"/overlay"){UseShellExecute=true});});
+            address.ToolTip=Localize.T("「URL をコピー」で OBS に貼り付ける完全な URL を取得します。");
+            var urls=Ui.Columns(-1,0,0);Ui.At(urls,Ui.Box(address,"#F7F9F6",8,5),0);Ui.At(urls,copy.Margin(8),1);Ui.At(urls,launch.Margin(8),2);Ui.Name(address,Localize.T("オーバーレイ URL"));
+            Children.Add(Ui.Box(Ui.Col(Ui.Row(Ui.Text(Localize.T("ブラウザソース URL"),13,Ui.Ink,true),copied.Margin(10)),urls.Margin(0,7)),Ui.Paper,14).Margin(0,10));
             var top=Ui.Columns(-1,-1);
-            var vertical=Ui.Button("縦並び",delegate{Set("layout","column");});var horizontal=Ui.Button("横並び",delegate{Set("layout","row");});
+            var vertical=Ui.Button(Localize.T("縦並び"),delegate{Set("layout","column");});var horizontal=Ui.Button(Localize.T("横並び"),delegate{Set("layout","row");});
             Action mark=delegate{vertical.Background=Ui.B(values["layout"]=="column"?Ui.Mint:Ui.Paper);horizontal.Background=Ui.B(values["layout"]=="row"?Ui.Mint:Ui.Paper);};
             vertical.Click+=delegate{mark();};horizontal.Click+=delegate{mark();};mark();
-            Ui.At(top,Ui.Col(Ui.Text("レイアウト",12,Ui.Muted),Ui.Row(vertical,horizontal.Margin(5)).Margin(0,5)),0);
-            var colors=Ui.Row();var custom=new TextBox{Text=values["color"],Width=104};Ui.Name(custom,"強調色の16進表記");
+            Ui.At(top,Ui.Col(Ui.Text(Localize.T("レイアウト"),12,Ui.Muted),Ui.Row(vertical,horizontal.Margin(5)).Margin(0,5)),0);
+            var colors=Ui.Row();var custom=new TextBox{Text=values["color"],Width=104};Ui.Name(custom,Localize.T("強調色の16進表記"));
             foreach(string hex in new[]{"#59DFAD","#FF9A71","#8DBDFF","#E5A3D0"}){
                 var sw=Ui.Button(hex,delegate{custom.Text=hex;Set("color",hex);});sw.Width=26;sw.Height=26;sw.Padding=new Thickness(0);
                 sw.Content="";sw.Background=Ui.B(hex);sw.ToolTip=hex;colors.Children.Add(sw.Margin(0,0,4));}
             custom.TextChanged+=delegate{if(System.Text.RegularExpressions.Regex.IsMatch(custom.Text,"^#[0-9a-fA-F]{6}$"))Set("color",custom.Text);};
-            colors.Children.Add(custom);Ui.At(top,Ui.Col(Ui.Text("発話時の強調色",12,Ui.Muted),colors.Margin(0,5)),1);
+            colors.Children.Add(custom);Ui.At(top,Ui.Col(Ui.Text(Localize.T("発話時の強調色"),12,Ui.Muted),colors.Margin(0,5)),1);
             controls.Children.Add(top);var sizes=Ui.Columns(-1,-1);
-            Ui.At(sizes,Ui.Col(Range("アイコンサイズ","size",16,160," px"),Range("文字サイズ","font",8,72," px")),0);
-            Ui.At(sizes,Ui.Col(Range("間隔","gap",0,100," px"),Range("非発話時の不透明度","opacity",0,100," %")).Margin(22),1);
-            controls.Children.Add(sizes.Margin(0,12));controls.Children.Add(Ui.Row(Check("表示名","names","1","0"),
-                Check("発話中のみ","hideSilent","1","0"),Check("発話アニメーション","animation","pulse","none")).Margin(0,10));
-            var filters=new Expander{Header="表示順・非表示のユーザー",Margin=new Thickness(0,14,0,0)};
-            var fields=Ui.Columns(-1,-1);Ui.At(fields,Field("表示順の ID（カンマ区切り）","order"),0);Ui.At(fields,Field("非表示の ID","hide").Margin(12),1);
+            Ui.At(sizes,Ui.Col(Range(Localize.T("アイコンサイズ"),"size",16,160," px"),Range(Localize.T("文字サイズ"),"font",8,72," px")),0);
+            Ui.At(sizes,Ui.Col(Range(Localize.T("間隔"),"gap",0,100," px"),Range(Localize.T("非発話時の不透明度"),"opacity",0,100," %")).Margin(22),1);
+            controls.Children.Add(sizes.Margin(0,12));controls.Children.Add(Ui.Row(Check(Localize.T("表示名"),"names","1","0"),
+                Check(Localize.T("発話中のみ"),"hideSilent","1","0"),Check(Localize.T("発話アニメーション"),"animation","pulse","none")).Margin(0,10));
+            var filters=new Expander{Header=Localize.T("表示順・非表示のユーザー"),Margin=new Thickness(0,14,0,0)};
+            var fields=Ui.Columns(-1,-1);Ui.At(fields,Field(Localize.T("表示順の ID（カンマ区切り）"),"order"),0);Ui.At(fields,Field(Localize.T("非表示の ID"),"hide").Margin(12),1);
             filters.Content=fields;controls.Children.Add(filters);
-            Children.Add(Ui.Wrapped("音声は OBS の「デスクトップ音声」で PC 全体を、「アプリケーション音声キャプチャ」で Discord のみを取り込めます。").Margin(2,8));Children.Add(Ui.Box(controls).Margin(0,10));
+            Children.Add(Ui.Wrapped(Localize.T("音声は OBS の「デスクトップ音声」で PC 全体を、「アプリケーション音声キャプチャ」で Discord のみを取り込めます。")).Margin(2,8));Children.Add(Ui.Box(controls).Margin(0,10));
             Push();Refresh(new ChannelView[0]);
         }
         FrameworkElement Field(string label,string key){var box=new TextBox{Text=values[key],MaxLength=1600};Ui.Name(box,label);
@@ -79,7 +79,7 @@ namespace VoiceDock
                 values["names"]=Convert.ToString(r.GetValue("Names","1"));values["hideSilent"]=Convert.ToString(r.GetValue("HideSilent","0"));
                 values["hide"]=Convert.ToString(r.GetValue("Hide",""));values["order"]=Convert.ToString(r.GetValue("Order",""));
                 int col;if(Int32.TryParse(Convert.ToString(r.GetValue("Color")),out col))values["color"]="#"+(col&0xffffff).ToString("X6");}}
-            catch(System.Security.SecurityException){copied.Text="保存済み設定を読めません";}
+            catch(System.Security.SecurityException){copied.Text=Localize.T("保存済み設定を読めません");}
         }
         void Set(string key,string value){
             values[key]=value;
@@ -90,13 +90,13 @@ namespace VoiceDock
                 if(key=="layout")val=value=="row"?1:0;else if(key=="animation")val=value=="none"?1:0;
                 else if(key=="opacity")val=(int)Math.Round(N(key)*100);else if(key=="color")val=Convert.ToInt32(value.Substring(1),16);
                 r.SetValue(names[Array.IndexOf(keys,key)],val);
-            }}catch(System.Security.SecurityException){copied.Text="表示設定を保存できません";}
+            }}catch(System.Security.SecurityException){copied.Text=Localize.T("表示設定を保存できません");}
             Push();lastPeople=null;Refresh(roster);
         }
         void Push(){studio.OverlayOptions(String.Join("&",values.Select(kv=>kv.Key+"="+Uri.EscapeDataString(kv.Value))));}
         public void Refresh(ChannelView[] people){
             roster=people;string url=String.IsNullOrEmpty(studio.ObsUrl)?"":new Uri(studio.ObsUrl).GetLeftPart(UriPartial.Authority)+"/…/overlay";if(address.Text!=url)address.Text=url;copy.IsEnabled=launch.IsEnabled=url.Length>0;
-            bool sample=people.Length==0;previewMode.Text=sample?"サンプル表示":"現在の参加者";
+            bool sample=people.Length==0;previewMode.Text=sample?Localize.T("サンプル表示"):Localize.T("現在の参加者");
             var rows=sample?new[]{new ChannelView{Id="sample-1",Name="あおい",Speaking=true},new ChannelView{Id="sample-2",Name="蓮"}}:people;
             string signature=String.Join("\n",rows.Select(v=>v.Id+" "+v.Name+" "+v.Avatar+" "+v.Speaking));
             if(signature==lastPeople)return;lastPeople=signature;stage.Children.Clear();

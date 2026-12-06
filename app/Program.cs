@@ -12,6 +12,8 @@ namespace VoiceDock
         [STAThread]
         static void Main(string[] args)
         {
+            if(Array.IndexOf(args,"--lang=en")>=0)Localize.English=true;
+            else if(Array.IndexOf(args,"--lang=ja")>=0)Localize.English=false;
             bool first;
             bool bridge=Array.IndexOf(args,"--pcm-bridge")>=0;
             string scope=bridge?".Bridge":"";

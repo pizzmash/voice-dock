@@ -46,8 +46,8 @@ Discord Social SDK の UserAudioReceivedCallback は userId と16ビットPCMを
 2. Clips の設定で保存先を確認し、今回保存した原本1ファイルを指定する。編集・共有前後で音声構成が変わる可能性がある。以下はこのリポジトリの WSL と、Windows の `C:\VoiceDockTest\clip.mp4` に試験原本を置いた例。第1コマンドは音声トラック構成のみ、第2コマンドは両音が安定して重なる時刻から1秒を判定する。例の12秒は実際のクリップ内時刻に合わせて変更する。Node.js と FFmpeg/ffprobe を PATH に追加した Windows でも同じ .mjs を実行できる。
 
 ```powershell
-wsl -d Ubuntu --cd /home/daxubar/codex/voice-dock -- node research/clip-tracks.mjs /mnt/c/VoiceDockTest/clip.mp4
-wsl -d Ubuntu --cd /home/daxubar/codex/voice-dock -- node research/clip-tracks.mjs /mnt/c/VoiceDockTest/clip.mp4 --consented-tones-at 12
+wsl -d Ubuntu --cd /path/to/voice-dock -- node research/clip-tracks.mjs /mnt/c/VoiceDockTest/clip.mp4
+wsl -d Ubuntu --cd /path/to/voice-dock -- node research/clip-tracks.mjs /mnt/c/VoiceDockTest/clip.mp4 --consented-tones-at 12
 ```
 
 3. `audioStreamCount` はファイル内の音声ストリーム数。`separateTones: true` は、別々の2ストリームで各試験音を同じ50フレームすべてで検出し、もう片方の周波数成分が振幅の10%以下だったことを示す。無音、ノイズ抑制、指定時刻のずれ、単一ストリーム内の左右別収録などでも false になり得る。タグに使われるIDの根拠がないため、トラック番号・タイトル・識別子はDiscordユーザーIDに割り当てない。結果に原音や参加者情報は含まない。共有する必要があれば結果のJSONのみで足りる。

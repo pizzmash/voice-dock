@@ -1,55 +1,47 @@
-![VoiceDock — Discord voice control for Windows](assets/readme-header.svg)
+<p align="center"><img src="assets/readme-header.svg" alt="VoiceDock" width="100%"></p>
 
-# VoiceDock
+<p align="center"><strong>English</strong> · <a href="README.ja.md" lang="ja">日本語</a></p>
 
-Discord の通話相手によって声の大きさが違うとき、VoiceDock が参加者ごとの音量を少しずつ整えます。一人で話している区間から発話レベルを推定し、Discord 自身の音量スライダーに反映する Windows 常駐アプリです。
+<p align="center">
+  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
+  <a href="dist/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
+</p>
 
-**Windows x64 · .NET Framework 4.8 · Discord デスクトップ安定版**  
-[セットアップ版](dist/VoiceDock-Setup.exe)　[ポータブル版](dist/VoiceDock.exe)　[確認済みの動作と制約](PRODUCT-STATUS.md)
+<h2 align="center">A quieter friend shouldn’t disappear from the conversation.</h2>
 
-![通話ミキサーで、疑似参加者3人の推定レベル、手動調整、適用音量を表示した実画面](assets/mixer.png)
+<p align="center">VoiceDock learns how loud each person sounds and gently adjusts their Discord volume.<br>Audio plays through Discord. A live speaker overlay brings the call into OBS.</p>
 
-## 使い始める
+<p align="center"><strong><a href="https://github.com/pizzmash/voice-dock/raw/refs/heads/main/dist/VoiceDock-Setup.exe">Download for Windows</a></strong> &nbsp;·&nbsp; <a href="https://github.com/pizzmash/voice-dock/raw/refs/heads/main/dist/VoiceDock.exe">Portable EXE</a></p>
 
-1. セットアップ版を実行するか、ポータブル版を直接起動します。
-2. デスクトップ版 Discord にサインインし、VoiceDock の「Discord と連携」からアクセスを許可します。
-3. 通話に参加すると、ミキサーに参加者が表示されます。単独発話を数回観測すると、その人の推定レベルと補正量を確認できます。
+![The VoiceDock mixer in demo mode, with three participants at different levels.](assets/en/mixer.png)
 
-通話前に画面を試すには、左下の「デモを開始」を押します。3人の疑似参加者で音量や表示設定を試せます。デモは無音です。ウィンドウを閉じると通知領域に常駐します。アプリを終了するにはトレイメニューの「終了」を選びます。
+## Inside the mixer
 
-## ミキサーの読み方
+- **Per-person leveling.** VoiceDock measures Discord’s output while one person speaks. When voices overlap, it holds the current settings until it can measure one voice again.
+- **Your mix, remembered.** Give a quiet voice a little extra gain, set a fixed volume, or mute someone locally. Preferences follow their Discord ID into the next call.
+- **Tray controls.** Close the window to keep leveling in the background. Quit from the tray to restore the settings VoiceDock changed. If someone has left, restoration resumes when you share a call again.
 
-| 表示・操作 | 意味 |
-| --- | --- |
-| 推定発話レベル | Discord の再生音を、相手が単独で話している区間で測った推定値です。未測定の相手は「未測定」と表示します。 |
-| 適用音量 | Discord の参加者別スライダーの値です。横の **pt** は自動補正によるスライダーの変化量です。 |
-| 手動調整 | 自動補正中は好みの差を dB で指定します。自動補正をオフにすると、Discord に適用する音量を % で指定できます。 |
-| ミュート・詳細 | 相手を自分に対してミュートできます。「…」から目標レベル、最終測定時刻、信頼度、管理の再開を確認できます。 |
+## Take it for a spin
 
-同時発話、話者の切り替わり、音声共有やノイズの疑いがある区間は測定を保留します。声と同時に入る効果音は識別しきれない場合があります。「測定を一時停止」で現在の音量を保てます。
+Run the installer or open the portable EXE on **Windows x64 with .NET Framework 4.8**. Choose **Start demo** to explore a silent three-person mix without signing in. VoiceDock follows your Windows display language (English or Japanese). Use `--lang=en` or `--lang=ja` at startup to choose a language.
 
-## OBS Studio で使う
+For a live call, open Discord desktop, choose **Connect to Discord** in VoiceDock, and authorize the connection. Discord RPC access for this preview has been tested with the developer account. The demo works independently of RPC access.
 
-| 取り込みたいもの | OBS で選ぶもの |
-| --- | --- |
-| PC 全体の音声 | **デスクトップ音声** |
-| Discord だけの音声 | **アプリケーション音声キャプチャ**で Discord のウィンドウを指定 |
-| 参加者のアイコン・名前・発話状態 | **ブラウザ**に VoiceDock のオーバーレイ URL を設定 |
+## Put the speakers on stream
 
-音声は Discord が補正後の音量で再生します。同じ Discord 音声を二重に取り込まないよう、目的に応じて音声の取り込み先を一つ選んでください。旧版の音声用ブラウザソースを登録していた場合は、OBS のシーンから削除できます。[OBS のアプリケーション音声キャプチャガイド](https://obsproject.com/kb/application-audio-capture-guide)
+Copy the URL from **OBS overlay** into an OBS **Browser** source. Pick a layout, set the highlight color, or fade quiet participants. Changes appear in the scene as you edit.
 
-「OBS オーバーレイ」で **URL をコピー**し、OBS のブラウザソースに一度貼り付けます。向き、アイコンサイズ、表示名、非発話者の透明度、強調色、表示順は同じ URL に反映されます。通話前はアプリ内にサンプルを表示します。配信側には実際に受け取った名簿を表示します。
+The overlay is silent. For the call audio, add **Application Audio Capture** and select Discord, or use **Desktop Audio** to capture the whole PC.
 
-![OBSオーバーレイのプレビューと表示設定の実画面](assets/overlay.png)
+![The OBS overlay editor with a live speaker preview, layout controls and accent colors.](assets/en/overlay.png)
 
-## 設定の保存と復元
+## Build from source
 
-参加者の設定は Discord ユーザー ID ごとに保存します。Discord 側で直接変更した値は保持し、操作を戻すときは参加者の詳細から「管理を再開」を選べます。終了時には VoiceDock が変更した項目を読み直して元に戻します。切断などで復元できない場合は、同じアカウントで相手と再び通話したときに復元を試みます。
+From the repository root on Windows, run:
 
-設定と復元記録は `%LOCALAPPDATA%\VoiceDock` に保存します。資格情報は Windows の現ユーザー用 DPAPI で保護します。WASAPI で測定した音声を VoiceDock が録音・配信する機能はありません。
+```cmd
+build.cmd test
+```
 
-## 開発・検証
-
-`build.cmd test` で Windows 本体をビルドし、音量推定・RPC・設定復元・統合試験を実行します。NSIS を使うセットアップの作成手順と追加試験は検証記録にまとめています。[アーキテクチャと開発計画](DESKTOP-PLAN.md) · [検証記録](PRODUCT-STATUS.md)
-
-サーバー通話、個人 DM、グループ DM は同じ通話経路を使用します。実参加者との通話および一般利用者アカウントでの認可は未検証です。現在の登録状態で確認できたのは開発者アカウントでの認証です。一般公開には Discord の RPC と音声スコープの利用条件が関係します。[Discord RPC の制限](https://docs.discord.com/developers/topics/rpc#restrictions) · [OAuth2 スコープ](https://docs.discord.com/developers/topics/oauth2)
+This builds `dist\VoiceDock.exe` and runs the product tests. For a closer look at the implementation, see the [architecture](DESKTOP-PLAN.md) and [test notes](PRODUCT-STATUS.md) (Japanese).

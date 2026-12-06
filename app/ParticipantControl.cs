@@ -30,7 +30,7 @@ namespace VoiceDock
         readonly TextBlock name=Ui.Text("",16,Ui.Ink,true), speech=Ui.Text("",11),level=Ui.Text("",12,Ui.Muted), amount=Ui.Text("",12,Ui.Ink,true),
             applied=Ui.Text("",14,Ui.Ink,true), correction=Ui.Text("",11,Ui.Muted), moreText=Ui.Text("",12,Ui.Muted);
         readonly Slider manual=new Slider{TickFrequency=1,SmallChange=1,LargeChange=5};
-        readonly CheckBox auto=new CheckBox{Content="自動補正"};
+        readonly CheckBox auto=new CheckBox{Content=Localize.T("自動補正")};
         readonly Button mute,more;
         readonly EstimateMeter meter=new EstimateMeter{Width=76,Height=10,VerticalAlignment=VerticalAlignment.Center};
         readonly StackPanel detail=new StackPanel();
@@ -44,20 +44,20 @@ namespace VoiceDock
             BorderBrush=Ui.B(Ui.Line);Padding=new Thickness(16,11,16,10);Margin=new Thickness(0,0,0,8);
             var head=Ui.Columns(0,-1,0,0,0);Ui.At(head,portrait.Margin(0,0,12),0);
             Ui.At(head,Ui.Col(name,speech.Margin(0,2,0,0)),1);
-            Ui.At(head,auto.Margin(0,0,16),2);Ui.Name(auto,"自動補正 "+v.Name);
-            mute=Ui.Button("ミュート",delegate{if(current!=null){var c=current.Settings.Copy();c.Mute=false;c.LiveMute=!current.DiscordMuted;Save(c);}});
-            mute.Width=82;mute.ToolTip="クリックしてミュート状態を切り替え";Ui.At(head,mute.Margin(0,0,8),3);
-            more=Ui.Button("詳細",delegate{detail.Visibility=detail.IsVisible?Visibility.Collapsed:Visibility.Visible;});more.Content=Ui.Icon(0xE712);more.Width=36;more.Padding=new Thickness(4);more.ToolTip="参加者の詳細設定";Ui.At(head,more,4);
+            Ui.At(head,auto.Margin(0,0,16),2);Ui.Name(auto,Localize.T("自動補正 ")+v.Name);
+            mute=Ui.Button(Localize.T("ミュート"),delegate{if(current!=null){var c=current.Settings.Copy();c.Mute=false;c.LiveMute=!current.DiscordMuted;Save(c);}});
+            mute.Width=82;mute.ToolTip=Localize.T("クリックしてミュート状態を切り替え");Ui.At(head,mute.Margin(0,0,8),3);
+            more=Ui.Button(Localize.T("詳細"),delegate{detail.Visibility=detail.IsVisible?Visibility.Collapsed:Visibility.Visible;});more.Content=Ui.Icon(0xE712);more.Width=36;more.Padding=new Thickness(4);more.ToolTip=Localize.T("参加者の詳細設定");Ui.At(head,more,4);
             controls=Ui.Columns(-1,30,-1,28,122);
-            var estimate=Ui.Col(Ui.Text("推定発話レベル",11,Ui.Muted),Ui.Row(meter.Margin(0,0,8),level));
+            var estimate=Ui.Col(Ui.Text(Localize.T("推定発話レベル"),11,Ui.Muted),Ui.Row(meter.Margin(0,0,8),level));
             Ui.At(controls,estimate,0);var trim=Ui.Columns(-1,0);Ui.At(trim,manual,0);Ui.At(trim,amount.Margin(6),1);
-            Ui.At(controls,Ui.Col(Ui.Text("手動調整",11,Ui.Muted),trim),2);
-            Ui.At(controls,Ui.Col(Ui.Text("適用音量",11,Ui.Muted),Ui.Row(applied,correction.Margin(6))),4);
-            Ui.Name(manual,v.Name+" の手動調整");Ui.Name(target,v.Name+" の目標レベル");
+            Ui.At(controls,Ui.Col(Ui.Text(Localize.T("手動調整"),11,Ui.Muted),trim),2);
+            Ui.At(controls,Ui.Col(Ui.Text(Localize.T("適用音量"),11,Ui.Muted),Ui.Row(applied,correction.Margin(6))),4);
+            Ui.Name(manual,v.Name+Localize.T(" の手動調整"));Ui.Name(target,v.Name+Localize.T(" の目標レベル"));
             detail.Children.Add(moreText.Margin(0,0,0,5));
-            var resume=Ui.Button("管理を再開",delegate{studio.ResumeUser(id);});
-            var follow=Ui.Button("ミュートを Discord に従わせる",delegate{var c=current.Settings.Copy();c.Mute=false;c.LiveMute=null;Save(c);});
-            detail.Children.Add(Ui.Row(Ui.Text("目標",12),target.Margin(8),targetValue.Margin(5,0,12),resume,follow.Margin(7)));
+            var resume=Ui.Button(Localize.T("管理を再開"),delegate{studio.ResumeUser(id);});
+            var follow=Ui.Button(Localize.T("ミュートを Discord に従わせる"),delegate{var c=current.Settings.Copy();c.Mute=false;c.LiveMute=null;Save(c);});
+            detail.Children.Add(Ui.Row(Ui.Text(Localize.T("目標"),12),target.Margin(8),targetValue.Margin(5,0,12),resume,follow.Margin(7)));
             detail.Visibility=Visibility.Collapsed;detail.Margin=new Thickness(0,10,0,0);
             Child=Ui.Col(head,controls.Margin(0,8,0,0),detail);
             settle.Tick+=delegate{
@@ -76,7 +76,7 @@ namespace VoiceDock
             Refresh(v);
         }
         static string FormatManual(bool autoMode,double value){
-            return autoMode?value.ToString("+0;-0;0")+" dB":value<0?"元の設定":value.ToString("0")+" %";
+            return autoMode?value.ToString("+0;-0;0")+" dB":value<0?Localize.T("元の設定"):value.ToString("0")+" %";
         }
         void QueueCommit(){settle.Stop();settle.Start();}
         void CommitSliders(){
@@ -93,18 +93,18 @@ namespace VoiceDock
                 if(display!=v.Name||avatarUrl!=v.Avatar||!hasValue){
                     display=v.Name;avatarUrl=v.Avatar;portrait.Content=Ui.Portrait(display,avatarUrl,36,id.GetHashCode());name.Text=display;
                 }
-                hasValue=true;speech.Text=v.Local?"自分のマイク":v.DiscordMuted?"ミュート":v.Speaking?"●  発話中":"○  待機";speech.Foreground=Ui.B(v.Speaking?Ui.Green:Ui.Muted);
+                hasValue=true;speech.Text=v.Local?Localize.T("自分のマイク"):v.DiscordMuted?Localize.T("ミュート"):v.Speaking?Localize.T("●  発話中"):Localize.T("○  待機");speech.Foreground=Ui.B(v.Speaking?Ui.Green:Ui.Muted);
                 controls.Visibility=auto.Visibility=mute.Visibility=more.Visibility=v.Local?Visibility.Collapsed:Visibility.Visible;
                 if(v.Local){detail.Visibility=Visibility.Collapsed;return;}
-                auto.IsChecked=v.Settings.Auto;mute.Content=v.DiscordMuted?"解除":"ミュート";mute.Background=Ui.B(v.DiscordMuted?"#F9DFD3":Ui.Paper);
+                auto.IsChecked=v.Settings.Auto;mute.Content=v.DiscordMuted?Localize.T("解除"):Localize.T("ミュート");mute.Background=Ui.B(v.DiscordMuted?"#F9DFD3":Ui.Paper);
                 bool agc=v.Settings.Auto;
                 if(!manualPending && !manual.IsMouseCaptureWithin){manual.Minimum=agc?-60:-1;manual.Maximum=agc?24:200;manual.Value=agc?v.Settings.ManualDb:v.Settings.ManualVolume;}
-                amount.Text=FormatManual(agc,manual.Value);manual.ToolTip=agc?"自動補正の目標からの好みの差":"Discord 音量。左端で元の設定に復元";
+                amount.Text=FormatManual(agc,manual.Value);manual.ToolTip=agc?Localize.T("自動補正の目標からの好みの差"):Localize.T("Discord 音量。左端で元の設定に復元");
                 applied.Text=v.AppliedVolume<0?"—":v.AppliedVolume+" %";
-                correction.Text=agc?v.CorrectionPoints.ToString("+0;-0;±0")+" pt":"手動";
-                correction.ToolTip="自動補正によるスライダーの変化量";level.Text=Double.IsNaN(v.EstimatedDb)?"未測定":v.EstimatedDb.ToString("0.0")+" dBFS";
-                meter.Update(v.EstimatedDb);level.ToolTip=v.Measurement;
-                moreText.Text=v.Measurement+"    最終測定 "+(v.LastMeasurement??"—")+"    信頼度 "+v.Confidence.ToString("P0");
+                correction.Text=agc?v.CorrectionPoints.ToString("+0;-0;±0")+" pt":Localize.T("手動");
+                correction.ToolTip=Localize.T("自動補正によるスライダーの変化量");level.Text=Double.IsNaN(v.EstimatedDb)?Localize.T("未測定"):v.EstimatedDb.ToString("0.0")+" dBFS";
+                meter.Update(v.EstimatedDb);level.ToolTip=Localize.Diagnostic(v.Measurement);
+                moreText.Text=Localize.Diagnostic(v.Measurement)+Localize.T("    最終測定 ")+(v.LastMeasurement??"—")+Localize.T("    信頼度 ")+v.Confidence.ToString("P0");
                 if(!targetPending)target.Value=v.Settings.TargetDb;targetValue.Text=target.Value.ToString("0")+" dBFS";
             }finally{sync=false;}
         }

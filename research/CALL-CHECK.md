@@ -9,7 +9,7 @@
 3. 「VoiceDock receiver visibility probe」が有効になったことを確認する。Chrome右上のパズルアイコンからピン留めすると通話中に繰り返し開きやすい。以前読み込んだ人は、拡張カードの再読み込みボタンを押す。
 
 ```text
-\\wsl.localhost\Ubuntu\home\daxubar\codex\voice-dock\research\visibility-extension
+research/visibility-extension
 ```
 
 ネットワークパスをフォルダー選択画面で開けない場合は、このフォルダーを丸ごとWindowsのドキュメントなどにコピーして選ぶ。更新時はコピー全体も更新する。[Chrome公式の導入手順](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world)
