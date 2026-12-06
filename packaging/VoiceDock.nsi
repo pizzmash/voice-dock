@@ -28,13 +28,25 @@ ShowUninstDetails show
 !define MUI_UNICON "../app/VoiceDock.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\VoiceDock.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "VoiceDock を起動"
+!define MUI_FINISHPAGE_RUN_TEXT "$(Launch)"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Japanese"
+
+LangString Launch 1033 "Launch VoiceDock"
+LangString Launch 1041 "VoiceDock を起動"
+LangString QuitFirst 1033 "Quit VoiceDock from the system tray, then try again."
+LangString QuitFirst 1041 "通知領域の VoiceDock を右クリックして「終了」を選び、もう一度実行してください。"
+LangString Need64 1033 "64-bit Windows is required."
+LangString Need64 1041 "64 ビット版 Windows が必要です。"
+LangString UpdateFailed 1033 "Could not update VoiceDock.exe."
+LangString UpdateFailed 1041 "VoiceDock.exe を更新できませんでした。"
+LangString RemoveFailed 1033 "Could not remove VoiceDock.exe."
+LangString RemoveFailed 1041 "VoiceDock.exe を削除できませんでした。"
 
 !macro RequireClosed
     System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\VoiceDock.Desktop") p.r0'
@@ -43,7 +55,7 @@ ShowUninstDetails show
     ${EndIf}
     ${If} $0 != 0
         System::Call 'kernel32::CloseHandle(p r0)'
-        MessageBox MB_ICONEXCLAMATION|MB_OK "通知領域の VoiceDock を右クリックして「終了」を選び、もう一度実行してください。" /SD IDOK
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(QuitFirst)" /SD IDOK
         SetErrorLevel 2
         Abort
     ${EndIf}
@@ -51,7 +63,7 @@ ShowUninstDetails show
 
 Function .onInit
     ${IfNot} ${RunningX64}
-        MessageBox MB_ICONEXCLAMATION|MB_OK "64 ビット版 Windows が必要です。" /SD IDOK
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(Need64)" /SD IDOK
         SetErrorLevel 3
         Abort
     ${EndIf}
@@ -81,12 +93,16 @@ install_new:
     IfErrors rollback
     File "/oname=README.md" "../README.md"
     File "../README.ja.md"
+    File "../LICENSE"
     File "/oname=PRODUCT-STATUS.md" "../PRODUCT-STATUS.md"
     File "../DESKTOP-PLAN.md"
     SetOutPath "$INSTDIR\assets"
     File "../assets/readme-header.svg"
     File "../assets/mixer.png"
     File "../assets/overlay.png"
+    SetOutPath "$INSTDIR\assets\en"
+    File "../assets/en/mixer.png"
+    File "../assets/en/overlay.png"
     SetOutPath "$INSTDIR"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateShortcut "$SMPROGRAMS\VoiceDock.lnk" "$INSTDIR\VoiceDock.exe"
@@ -106,7 +122,7 @@ rollback:
 install_failed:
     Delete "$INSTDIR\VoiceDock.exe.pending"
     SetErrorLevel 4
-    Abort "VoiceDock.exe を更新できませんでした。"
+    Abort "$(UpdateFailed)"
 done:
 SectionEnd
 
@@ -122,17 +138,21 @@ Section "Uninstall"
     DeleteRegKey HKCU "${UNINSTALL_KEY}"
     Delete "$INSTDIR\README.md"
     Delete "$INSTDIR\README.ja.md"
+    Delete "$INSTDIR\LICENSE"
     Delete "$INSTDIR\PRODUCT-STATUS.md"
     Delete "$INSTDIR\DESKTOP-PLAN.md"
     Delete "$INSTDIR\assets\readme-header.svg"
     Delete "$INSTDIR\assets\mixer.png"
     Delete "$INSTDIR\assets\overlay.png"
+    Delete "$INSTDIR\assets\en\mixer.png"
+    Delete "$INSTDIR\assets\en\overlay.png"
+    RMDir "$INSTDIR\assets\en"
     RMDir "$INSTDIR\assets"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
     Goto done
 uninstall_failed:
     SetErrorLevel 5
-    Abort "VoiceDock.exe を削除できませんでした。"
+    Abort "$(RemoveFailed)"
 done:
 SectionEnd

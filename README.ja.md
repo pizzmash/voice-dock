@@ -2,6 +2,12 @@
 
 <p align="center"><a href="README.md" lang="en">English</a> · <strong>日本語</strong></p>
 
+<p align="center">
+  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
+  <a href="dist/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
+</p>
+
 <h2 align="center">Discordの通話で、小さな声まで聞きやすく。</h2>
 
 <p align="center">相手がひとりで話したときの音量をもとに、Discordの個別音量を少しずつ調整。<br>通話の音はそのままDiscordから。配信には、いま話している人のアイコンを。</p>
@@ -18,7 +24,7 @@
 
 ## まずはデモから
 
-**Windows x64／.NET Framework 4.8** でセットアップ版またはポータブル版を起動し、**「デモを開始」**を押します。サインインせずに、3人のデモ参加者でミキサーの操作感を試せます。デモは無音です。
+**Windows x64／.NET Framework 4.8** でセットアップ版またはポータブル版を起動し、**「デモを開始」**を押します。サインインせずに、3人のデモ参加者でミキサーの操作感を試せます。デモは無音です。表示言語はWindowsに合わせて選ばれます。起動時に `--lang=en` または `--lang=ja` で指定できます。
 
 通話に接続するには、Discordデスクトップ版を開き、VoiceDockの**「Discord と連携」**から認可します。現在のプレビューでRPC認証を確認できているのは開発者アカウントです。デモはRPC認証なしで利用できます。
 

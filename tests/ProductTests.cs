@@ -146,6 +146,7 @@ namespace VoiceDock
         [STAThread]
         static int Main(string[] args)
         {
+            if(Array.IndexOf(args,"--ui-en")>=0){Localize.English=true;args[Array.IndexOf(args,"--ui-en")]=args.Length==2?"--ui-capture":"--ui";}
             string dir=Path.Combine(Path.GetTempPath(),"voicedock-test-"+Guid.NewGuid().ToString("N"));
             try {
                 if(args.Length==1 && args[0]=="--rpc-live")LiveRpcTests.Live(false);

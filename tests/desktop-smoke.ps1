@@ -6,7 +6,7 @@ $temp=Join-Path ([IO.Path]::GetTempPath()) ('voicedock-windowtest-'+[Guid]::NewG
 New-Item -Type Directory -Path $temp | Out-Null
 $exe=Join-Path $temp 'VoiceDock.exe'
 Copy-Item -LiteralPath (Resolve-Path dist/VoiceDock.exe).ProviderPath -Destination $exe
-$p=Start-Process -FilePath $exe -WindowStyle Hidden -ArgumentList '--tray','--pcm-bridge' -PassThru
+$p=Start-Process -FilePath $exe -WindowStyle Hidden -ArgumentList '--tray','--pcm-bridge','--lang=ja' -PassThru
 function Search-Name($root,$name){
     $cond=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,$name)
     foreach($found in $root.FindAll([Windows.Automation.TreeScope]::Descendants,$cond)){if(!$found.Current.IsOffscreen){return $found}}
