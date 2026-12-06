@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-06",
+  "platform": "Windows x64 Discord desktop modules, read offline in WSL",
+  "method": "Unicorn 2.1.4 on original bounded arithmetic instructions; synthetic memory only",
+  "inputs": {
+    "effective_gain_factors": [
+      [
+        1,
+        0.5,
+        0.5
+      ],
+      [
+        2,
+        3,
+        2
+      ],
+      [
+        1,
+        -1,
+        1
+      ]
+    ],
+    "signed_pcm_samples": [
+      1200,
+      -800
+    ],
+    "per_source_gains": [
+      [
+        0.5,
+        1.5
+      ],
+      [
+        0,
+        1.5
+      ],
+      [
+        0.5,
+        0
+      ]
+    ],
+    "recorder_frame_duration_ms": 10,
+    "first_boundary": "buffer 29.99 s, append 10 ms",
+    "second_boundary": "buffer 30.00 s, attempt to append 10 ms"
+  },
+  "modules": [
+    {
+      "version": "1.0.9270",
+      "sha256": "d281f8f49e3a806cdbef019e410ed648bb91bcdbcef214d17938e78894498ed4",
+      "effective_gain": [
+        0.25,
+        10,
+        0
+      ],
+      "weighted_pcm_accumulator": [
+        -600,
+        -1200,
+        600
+      ],
+      "recorder_boundary": [
+        {
+          "sample_rate_hz": 48000,
+          "channels": 1,
+          "accept_frame_ending_at_30s": true,
+          "accept_next_10ms": false
+        },
+        {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "accept_frame_ending_at_30s": true,
+          "accept_next_10ms": false
+        },
+        {
+          "sample_rate_hz": 16000,
+          "channels": 1,
+          "accept_frame_ending_at_30s": true,
+          "accept_next_10ms": false
+        }
+      ]
+    },
+    {
+      "version": "1.0.9271",
+      "sha256": "8abfc33cb78063411e43e8bbfc43fff3c92665310821830c2b4de6ee8f3a02e7",
+      "effective_gain": [
+        0.25,
+        10,
+        0
+      ],
+      "weighted_pcm_accumulator": [
+        -600,
+        -1200,
+        600
+      ],
+      "recorder_boundary": [
+        {
+          "sample_rate_hz": 48000,
+          "channels": 1,
+          "accept_frame_ending_at_30s": true,
+          "accept_next_10ms": false
+        },
+        {
+          "sample_rate_hz": 48000,
+          "channels": 2,
+          "accept_frame_ending_at_30s": true,
+          "accept_next_10ms": false
+        },
+        {
+          "sample_rate_hz": 16000,
+          "channels": 1,
+          "accept_frame_ending_at_30s": true,
+          "accept_next_10ms": false
+        }
+      ]
+    }
+  ]
+}
