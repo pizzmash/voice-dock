@@ -13,7 +13,7 @@ namespace VoiceDock
     }
     internal sealed class DemoInput : IVoiceInput
     {
-        static readonly string[] Names = {"あおい","蓮","ミナ"};
+        static readonly string[] Names = {"Alpha","Bravo","Charlie"};
         static readonly double[] Pitch = {175,123,217}, Level = {0.045,0.36,0.13};
         readonly List<PcmFrame> roster = new List<PcmFrame>();
         public DemoInput()

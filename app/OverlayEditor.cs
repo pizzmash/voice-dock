@@ -29,11 +29,11 @@ namespace VoiceDock
             this.studio=studio;Load();
             var title=Ui.Columns(-1,0);Ui.At(title,Ui.Text(Localize.T("プレビュー"),14,"#F3F7F2",true),0);Ui.At(title,previewMode,1);
             var sample=new ScrollViewer{Content=stage,MaxHeight=260,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};
-            preview=Ui.Box(Ui.Col(title,sample.Margin(0,14,0,0)),"#253B38",18,10,false);Children.Add(preview);
+            preview=Ui.Box(Ui.Col(title,sample.Margin(0,14,0,0)),Ui.Dark,18,10,false);Children.Add(preview);
             copy=Ui.Button(Localize.T("URL をコピー"),delegate{if(studio.ObsUrl.Length!=0){try{Clipboard.SetText(studio.ObsUrl+"/overlay");copied.Text=Localize.T("コピーしました");}catch(System.Runtime.InteropServices.ExternalException){copied.Text=Localize.T("もう一度コピーしてください");}}},0xE8C8,true);
             launch=Ui.Button(Localize.T("ブラウザーで確認"),delegate{if(address.Text.Length>0)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(studio.ObsUrl+"/overlay"){UseShellExecute=true});});
             address.ToolTip=Localize.T("「URL をコピー」で OBS に貼り付ける完全な URL を取得します。");
-            var urls=Ui.Columns(-1,0,0);Ui.At(urls,Ui.Box(address,"#F7F9F6",8,5),0);Ui.At(urls,copy.Margin(8),1);Ui.At(urls,launch.Margin(8),2);Ui.Name(address,Localize.T("オーバーレイ URL"));
+            var urls=Ui.Columns(-1,0,0);Ui.At(urls,Ui.Box(address,Ui.Canvas,8,5),0);Ui.At(urls,copy.Margin(8),1);Ui.At(urls,launch.Margin(8),2);Ui.Name(address,Localize.T("オーバーレイ URL"));
             Children.Add(Ui.Box(Ui.Col(Ui.Row(Ui.Text(Localize.T("ブラウザソース URL"),13,Ui.Ink,true),copied.Margin(10)),urls.Margin(0,7)),Ui.Paper,14).Margin(0,10));
             var top=Ui.Columns(-1,-1);
             var vertical=Ui.Button(Localize.T("縦並び"),delegate{Set("layout","column");});var horizontal=Ui.Button(Localize.T("横並び"),delegate{Set("layout","row");});
@@ -51,14 +51,14 @@ namespace VoiceDock
             Ui.At(sizes,Ui.Col(Range(Localize.T("間隔"),"gap",0,100," px"),Range(Localize.T("非発話時の不透明度"),"opacity",0,100," %")).Margin(22),1);
             controls.Children.Add(sizes.Margin(0,12));controls.Children.Add(Ui.Row(Check(Localize.T("表示名"),"names","1","0"),
                 Check(Localize.T("発話中のみ"),"hideSilent","1","0"),Check(Localize.T("発話アニメーション"),"animation","pulse","none")).Margin(0,10));
-            var filters=new Expander{Header=Localize.T("表示順・非表示のユーザー"),Margin=new Thickness(0,14,0,0)};
-            var fields=Ui.Columns(-1,-1);Ui.At(fields,Field(Localize.T("表示順の ID（カンマ区切り）"),"order"),0);Ui.At(fields,Field(Localize.T("非表示の ID"),"hide").Margin(12),1);
+            var filters=new Expander{Header=Ui.Text(Localize.T("表示順・非表示のユーザー")),Margin=new Thickness(0,14,0,0)};
+            var fields=Ui.Columns(-1,12,-1).Margin(0,8);Ui.At(fields,Field(Localize.T("表示順の ID（カンマ区切り）"),"order"),0);Ui.At(fields,Field(Localize.T("非表示の ID"),"hide"),2);
             filters.Content=fields;controls.Children.Add(filters);
             Children.Add(Ui.Wrapped(Localize.T("音声は OBS の「デスクトップ音声」で PC 全体を、「アプリケーション音声キャプチャ」で Discord のみを取り込めます。")).Margin(2,8));Children.Add(Ui.Box(controls).Margin(0,10));
             Push();Refresh(new ChannelView[0]);
         }
         FrameworkElement Field(string label,string key){var box=new TextBox{Text=values[key],MaxLength=1600};Ui.Name(box,label);
-            box.TextChanged+=delegate{Set(key,box.Text);};return Ui.Col(Ui.Text(label,11,Ui.Muted),box).Margin(0,8);}
+            box.TextChanged+=delegate{Set(key,box.Text);};return Ui.Col(Ui.Text(label,11,Ui.Muted),box);}
         UIElement Check(string label,string key,string yes,string no){var c=new CheckBox{Content=label,IsChecked=values[key]==yes};
             c.Click+=delegate{Set(key,c.IsChecked==true?yes:no);};return c.Margin(0,0,15);}
         UIElement Range(string label,string key,int min,int max,string unit){
@@ -97,7 +97,7 @@ namespace VoiceDock
         public void Refresh(ChannelView[] people){
             roster=people;string url=String.IsNullOrEmpty(studio.ObsUrl)?"":new Uri(studio.ObsUrl).GetLeftPart(UriPartial.Authority)+"/…/overlay";if(address.Text!=url)address.Text=url;copy.IsEnabled=launch.IsEnabled=url.Length>0;
             bool sample=people.Length==0;previewMode.Text=sample?Localize.T("サンプル表示"):Localize.T("現在の参加者");
-            var rows=sample?new[]{new ChannelView{Id="sample-1",Name="あおい",Speaking=true},new ChannelView{Id="sample-2",Name="蓮"}}:people;
+            var rows=sample?new[]{new ChannelView{Id="sample-1",Name="Alpha",Speaking=true},new ChannelView{Id="sample-2",Name="Bravo"}}:people;
             string signature=String.Join("\n",rows.Select(v=>v.Id+" "+v.Name+" "+v.Avatar+" "+v.Speaking));
             if(signature==lastPeople)return;lastPeople=signature;stage.Children.Clear();
             bool row=values["layout"]=="row";stage.Orientation=row?Orientation.Horizontal:Orientation.Vertical;
