@@ -39,7 +39,7 @@ namespace VoiceDock
             object mute=RpcJson.Get(entry,"mute");
             bool known=RpcJson.Integer(entry,"volume",out volume) && volume<=200 && mute is bool;
             return new LiveRpcMember {Id=id,Name=name,Avatar=avatar,Volume=known?volume:-1,
-                Mute=known && (bool)mute,SettingsKnown=known,Streaming=RpcJson.IsTrue(RpcJson.Get(entry,"voice_state"),"self_stream") ||
+                Mute=mute is bool && (bool)mute,SettingsKnown=known,Streaming=RpcJson.IsTrue(RpcJson.Get(entry,"voice_state"),"self_stream") ||
                     RpcJson.IsTrue(entry,"self_stream") };
         }
     }
@@ -233,9 +233,9 @@ namespace VoiceDock
                     if(id==null || !members.TryGetValue(id,out member) || !versions.TryGetValue(id,out version) ||
                         version!=member.SettingsVersion) continue;
                     bool known=RpcJson.Integer(row,"volume",out volume) && volume<=200 && mute is bool;
-                    if(known!=member.SettingsKnown || (known && (volume!=member.Volume || (bool)mute!=member.Mute)))
+                    if(known!=member.SettingsKnown || (known && volume!=member.Volume) || (mute is bool && (bool)mute!=member.Mute))
                     {
-                        member.SettingsKnown=known;member.Volume=known?volume:-1;member.Mute=known && (bool)mute;
+                        member.SettingsKnown=known;member.Volume=known?volume:-1;member.Mute=mute is bool && (bool)mute;
                         member.SettingsVersion=++revision;
                     }
                 }

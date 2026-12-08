@@ -47,6 +47,19 @@ namespace VoiceDock
             var view=t.Engine.View("2");
             Check(t.Writes==0 && view.Confidence==1 && Math.Abs(view.EstimateDb+29)<1.2 && view.LastMeasuredMs>0,"manual-only monitoring");
 
+            var turns=new Sound();
+            for(int n=0;n<10;n++){
+                turns.Speakers("2");turns.Run(1100,-29);
+                turns.Speakers("3");turns.Run(1100,-35);
+            }
+            Check(turns.Engine.View("2").LastMeasuredMs>=0 && turns.Engine.View("3").LastMeasuredMs>=0,
+                "short alternating turns should accumulate guarded evidence per speaker");
+            Check(turns.Engine.View("2").EstimateDb>turns.Engine.View("3").EstimateDb,
+                "short turns must retain speaker attribution");
+            var unknown=new Sound{Volume=-1,Curve=v=>0};
+            unknown.Speakers("2");unknown.Run(9000,-33);
+            Check(unknown.Engine.View("2").LastMeasuredMs>=0 && unknown.Writes==0,
+                "unknown Discord settings allow metering only");
             var switched = new Sound(); switched.Settings.Auto=false; switched.Speakers("2");
             switched.Run(6000,-29); switched.Run(200,-12); // other person audible just before RPC switches
             long edge=switched.Ms; switched.Speakers("3"); switched.Run(260,-12); switched.Run(8000,-36);

@@ -214,7 +214,7 @@ namespace VoiceDock
             foreach(var b in blocks){
                 if(now-b.Time>220)continue;
                 var d=level.Measure(b.Time,b.Samples,config,id=>{
-                    var m=byId[id];return !m.SettingsKnown || m.Mute ? -1 : m.Volume;
+                    var m=byId[id];return m.Mute ? 0 : m.SettingsKnown ? m.Volume : -1;
                 });
                 if(d!=null && members[d.Id].Recovered && members[d.Id].RetryAt<=now && !ownership.IsExternal(d.Id,true,false)){
                     var latest=rpc.Snapshot();

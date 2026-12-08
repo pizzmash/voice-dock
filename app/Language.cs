@@ -82,6 +82,8 @@ namespace VoiceDock {
             {"Discord の画面を確認してください。認証が完了すると自動的に切り替わります。", "Check Discord to complete authorization."},
             {"ボタンを押して、Discord の認可画面で VoiceDock を許可してください。", "Select Connect to Discord and approve VoiceDock in Discord."},
             {"Discord で通話に参加すると、この画面に参加者が表示されます。", "Join a Discord call to see its participants here."},
+            {"音量設定の取得待ち / 測定のみ","Metering only / waiting for Discord volume"},
+            {"ミュート・音量ゼロ / 保留","Muted or zero volume / on hold"},
             {"測定待ち", "Waiting for measurements"},
             {"単独発話 / 推定", "Solo speech / estimating"},
             {"自動補正中", "Auto leveling"},
