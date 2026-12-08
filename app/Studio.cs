@@ -17,6 +17,23 @@ namespace VoiceDock
         public void ResumeUser(string id) { var session=live; if(session!=null)session.Resume(id); }
         public void OverlayOptions(string query) { obs.OverlayOptions=query; }
         readonly Obs obs;
+        ObsMicControl micControl;
+        internal ObsMicSettings MicSettings { get { return settings.Data.ObsMic ?? new ObsMicSettings(); } }
+        internal string MicStatus { get { return micControl == null ? "オフ" : micControl.Status; } }
+        internal void ConfigureMic(ObsMicSettings config)
+        {
+            if (micControl != null) { micControl.Dispose(); micControl = null; }
+            settings.Data.ObsMic = config;
+            settings.Save();
+            StartMic(config);
+        }
+        void StartMic(ObsMicSettings config)
+        {
+            if (config.Enabled && config.Valid())
+                micControl = new ObsMicControl(config,
+                    () => !demo && !pauseLearning && Array.Exists(views, v => v.Local && v.Speaking),
+                    () => defaults.TargetDb);
+        }
         readonly ManualResetEvent stopping = new ManualResetEvent(false);
         readonly Thread worker;
         readonly Func<bool, IVoiceInput> makeInput;
@@ -41,6 +58,7 @@ namespace VoiceDock
             demo=startDemo;
             worker=new Thread(Run) { IsBackground=true, Name="VoiceDock presence" };
             worker.Start();
+            StartMic(MicSettings);
         }
         public string ObsUrl { get { return obs.BaseUrl; } }
         public bool Demo { get { return demo; } }
@@ -126,6 +144,7 @@ namespace VoiceDock
         void CloseLive() { var previous=live; live=null; if(previous!=null)previous.Dispose(); }
         public void Dispose()
         {
+            if (micControl != null) micControl.Dispose();
             stopping.Set(); worker.Join(); obs.Dispose(); stopping.Dispose();
         }
     }

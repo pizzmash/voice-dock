@@ -36,6 +36,12 @@ The overlay is silent. For the call audio, add **Application Audio Capture** and
 
 ![The OBS overlay editor with a live speaker preview, layout controls and accent colors.](assets/en/overlay.png)
 
+## Match your stream microphone to the call
+
+Enable the server under **Tools → WebSocket Server Settings** in OBS. In VoiceDock **Settings**, enable **Automatically level the stream microphone**, enter the local OBS port, password and the microphone input name shown in the OBS audio mixer, then select **Apply**.
+
+During your Discord speaking turns, VoiceDock measures the filtered microphone and moves its OBS fader toward the default participant target. Pausing measurement, entering demo mode or leaving the call suspends adjustment. Disabling the feature or quitting leaves the fader at its last position.
+
 ## Build from source
 
 From the repository root on Windows, run:

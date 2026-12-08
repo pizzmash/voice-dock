@@ -35,6 +35,7 @@ namespace VoiceDock
     {
         public ChannelSettings Defaults { get; set; }
         public Dictionary<string, ChannelSettings> Users { get; set; }
+        public ObsMicSettings ObsMic { get; set; }
         public Preferences() { Defaults = new ChannelSettings(); Users = new Dictionary<string, ChannelSettings>(); }
     }
     internal sealed class SettingsFile

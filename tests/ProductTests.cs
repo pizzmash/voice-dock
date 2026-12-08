@@ -16,6 +16,36 @@ namespace VoiceDock
             var clock=Stopwatch.StartNew();
             while(!condition()) { if(clock.ElapsedMilliseconds>5000) throw new Exception(message); Thread.Sleep(20); }
         }
+        static void TestMicLevel()
+        {
+            var window = new ObsMicLevel();
+            Check(!window.Observe(0).HasValue, "silence contributed a sample");
+            for (int i=0; i<23; i++) Check(!window.Observe(0.1).HasValue, "short speech window");
+            Check(Math.Abs(window.Observe(1).Value + 20) < 0.01, "peak changed typical speech level");
+            Check(ObsMicLevel.Next(0,-16,-22) == -1, "loud mic step");
+            Check(ObsMicLevel.Next(0,-22,-22) == 0, "balanced mic drift");
+            Check(ObsMicLevel.Next(0,-32,-22) == 1, "quiet mic step");
+            Check(ObsMicLevel.Next(6,-32,-22) == 6, "boost limit");
+            Check(ObsMicLevel.Next(-100,-40,-22) == -100, "zero mic raised");
+            Console.WriteLine("OBS mic PASS: speech median, shared target, deadband and gain limits");
+        }
+
+        static void MicFixture(int port)
+        {
+            var config = new ObsMicSettings { Enabled=true, Microphone="FixtureMic", Port=port };
+            config.SetPassword(Environment.GetEnvironmentVariable("VOICEDOCK_FIXTURE_PASSWORD"));
+            int speech = 0;
+            using (var mic = new ObsMicControl(config, () => Volatile.Read(ref speech) == 1, () => -22))
+            {
+                string line;
+                while ((line = Console.ReadLine()) != null)
+                {
+                    if (line == "quit") break;
+                    Interlocked.Exchange(ref speech, line == "speak" ? 1 : 0);
+                }
+            }
+        }
+
         static void TestSettings(string dir)
         {
             var first=new SettingsFile(dir);
@@ -154,7 +184,8 @@ namespace VoiceDock
                 else if(args.Length==1 && args[0]=="--ui")DesignSmoke.Run(dir,null);
                 else if(args.Length==1 && (args[0]=="--portable-idle" || args[0]=="--portable-fixture")) PortableMetadataStatus.Check(args[0]=="--portable-idle");
                 else if(args.Length==2 && args[0]=="--observe") ObserveRoster(dir,Guid.ParseExact(args[1],"N"));
-                else {TestSettings(dir);TestPipe();TestIntegration(dir);
+                else if(args.Length==2 && args[0]=="--obs-mic-fixture") MicFixture(Int32.Parse(args[1]));
+                else {TestMicLevel();TestSettings(dir);TestPipe();TestIntegration(dir);
                     LiveRpcTests.Run(); if(LiveLevelOwnershipTests.Main()!=0)throw new Exception("live control tests failed"); LiveProductTests.Run(dir);}
                 return 0;
             }
