@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="dist/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
@@ -12,7 +12,7 @@
 
 <p align="center">VoiceDock learns how loud each person sounds and gently adjusts their Discord volume.<br>Audio plays through Discord. A live speaker overlay brings the call into OBS.</p>
 
-<p align="center"><strong><a href="https://github.com/pizzmash/voice-dock/raw/refs/heads/main/dist/VoiceDock-Setup.exe">Download for Windows</a></strong> &nbsp;·&nbsp; <a href="https://github.com/pizzmash/voice-dock/raw/refs/heads/main/dist/VoiceDock.exe">Portable EXE</a></p>
+<p align="center"><strong><a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe">Download for Windows</a></strong> &nbsp;·&nbsp; <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock.exe">Portable EXE</a></p>
 
 ![The VoiceDock mixer in demo mode, with three participants at different levels.](assets/en/mixer.png)
 
@@ -51,3 +51,5 @@ build.cmd test
 ```
 
 This builds `dist\VoiceDock.exe` and runs the product tests. For a closer look at the implementation, see the [architecture](DESKTOP-PLAN.md) and [test notes](PRODUCT-STATUS.md) (Japanese).
+
+Publishing a GitHub Release builds the tagged source on Windows and attaches the portable executable and installer to that release.

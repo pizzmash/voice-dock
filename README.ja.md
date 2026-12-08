@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="dist/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
@@ -12,7 +12,7 @@
 
 <p align="center">相手がひとりで話したときの音量をもとに、Discordの個別音量を少しずつ調整。<br>通話の音はそのままDiscordから。配信には、いま話している人のアイコンを。</p>
 
-<p align="center"><strong><a href="https://github.com/pizzmash/voice-dock/raw/refs/heads/main/dist/VoiceDock-Setup.exe">Windows版をダウンロード</a></strong> &nbsp;·&nbsp; <a href="https://github.com/pizzmash/voice-dock/raw/refs/heads/main/dist/VoiceDock.exe">ポータブル版</a></p>
+<p align="center"><strong><a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe">Windows版をダウンロード</a></strong> &nbsp;·&nbsp; <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock.exe">ポータブル版</a></p>
 
 ![デモ通話のミキサー。3人それぞれの推定レベルと適用音量を表示。](assets/mixer.png)
 
@@ -51,3 +51,5 @@ build.cmd test
 ```
 
 `dist\VoiceDock.exe` を生成し、製品の自動テストを実行します。実装の詳細は[アーキテクチャ](DESKTOP-PLAN.md)と[テスト記録](PRODUCT-STATUS.md)にまとめています。
+
+GitHub Release を公開すると、GitHub Actions がそのタグのソースを Windows 上でビルドし、ポータブル版とインストーラーをリリースに添付します。
