@@ -16,6 +16,51 @@
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Border Width="32" Height="18" x:Name="track" Background="#9CAAA5" CornerRadius="9" BorderBrush="Transparent" BorderThickness="1"><Ellipse x:Name="knob" Width="12" Height="12" Margin="2,0" Fill="White" HorizontalAlignment="Left"/></Border><ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
     <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="track" Property="Background" Value="#625683"/><Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="#E7774D"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value=".84"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
   </Style>
+  <ControlTemplate x:Key="ScrollPageArea" TargetType="RepeatButton">
+    <Border Background="Transparent"/>
+  </ControlTemplate>
+  <Style TargetType="ScrollBar">
+    <Setter Property="Width" Value="16"/>
+    <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="ScrollBar">
+        <Grid Background="Transparent">
+          <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton x:Name="before" Command="ScrollBar.PageUpCommand" Template="{StaticResource ScrollPageArea}" Focusable="False"/>
+            </Track.DecreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb>
+                <Thumb.Template><ControlTemplate TargetType="Thumb">
+                  <Grid Background="Transparent">
+                    <Border x:Name="handle" Margin="4" CornerRadius="4" Background="#646570"/>
+                  </Grid>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="handle" Property="Background" Value="#80818D"/></Trigger>
+                    <Trigger Property="IsDragging" Value="True"><Setter TargetName="handle" Property="Background" Value="#9799A4"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton x:Name="after" Command="ScrollBar.PageDownCommand" Template="{StaticResource ScrollPageArea}" Focusable="False"/>
+            </Track.IncreaseRepeatButton>
+          </Track>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="Orientation" Value="Horizontal">
+            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+            <Setter TargetName="before" Property="Command" Value="ScrollBar.PageLeftCommand"/>
+            <Setter TargetName="after" Property="Command" Value="ScrollBar.PageRightCommand"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/><Setter Property="Height" Value="16"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
   <Style x:Key="sliderRail" TargetType="RepeatButton"><Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="4" CornerRadius="2" VerticalAlignment="Center" Background="{TemplateBinding Background}"/></Grid></ControlTemplate></Setter.Value></Setter></Style>
   <Style TargetType="Slider"><Setter Property="Height" Value="26"/><Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="IsSnapToTickEnabled" Value="True"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider"><Grid Background="Transparent"><Track x:Name="PART_Track" VerticalAlignment="Center" Height="24"><Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource sliderRail}" Background="#AEA4CC" Command="Slider.DecreaseLarge"/></Track.DecreaseRepeatButton><Track.Thumb><Thumb x:Name="thumb" Width="16" Height="20"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#FAFDFB" BorderBrush="#B6A5DC" BorderThickness="2" CornerRadius="6" Width="12" Height="16"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb><Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource sliderRail}" Background="#484953" Command="Slider.IncreaseLarge"/></Track.IncreaseRepeatButton></Track></Grid>
     <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="thumb" Property="Opacity" Value=".65"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>

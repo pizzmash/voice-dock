@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -48,6 +50,13 @@ namespace VoiceDock
                     var trim=Children<Slider>(w).First(control=>control.IsVisible && System.Windows.Automation.AutomationProperties.GetName(control).IndexOf(Localize.T("手動調整"),StringComparison.OrdinalIgnoreCase)>=0);
                     trim.Value=132;Pump(500);
                     if(studio.Snapshot()[0].Settings.ManualVolume!=132)throw new Exception("Manual slider did not commit");
+                    foreach(int delta in new[]{60,60,120,-120}){
+                        var wheel=new MouseWheelEventArgs(Mouse.PrimaryDevice,Environment.TickCount,delta){RoutedEvent=Mouse.PreviewMouseWheelEvent};
+                        trim.RaiseEvent(wheel);
+                        if(!wheel.Handled)throw new Exception("Manual volume wheel was not consumed");
+                    }
+                    Pump(500);
+                    if(studio.Snapshot()[0].Settings.ManualVolume!=133)throw new Exception("Wheel adjustment did not commit");
                     w.Navigate(Localize.T("OBS オーバーレイ"));Pump(450);
                     var filters=Children<Expander>(w).Single(e=>e.IsVisible);
                     filters.IsExpanded=true;filters.BringIntoView();Pump(120);
@@ -69,6 +78,13 @@ namespace VoiceDock
                     var port=Children<TextBox>(w).First(p=>p.IsVisible && p.Text=="4455");
                     if(pwd.Background.ToString()!=port.Background.ToString() || pwd.Foreground.ToString()!=port.Foreground.ToString())
                         throw new Exception("Password field does not match the dark input theme");
+                    w.Height=650;Pump(120);
+                    var scroll=Children<ScrollViewer>(w).First(v=>v.IsVisible && v.ScrollableHeight>0);
+                    var bar=Children<ScrollBar>(scroll).First(b=>b.IsVisible && b.Orientation==Orientation.Vertical);
+                    var handle=bar.Track.Thumb;
+                    if(handle.Template.FindName("handle",handle)==null)throw new Exception("Settings scrollbar theme missing");
+                    scroll.ScrollToEnd();Pump(120);
+                    if(scroll.VerticalOffset<=0 || bar.Value!=scroll.VerticalOffset)throw new Exception("Settings scrollbar failed to scroll");
                     if(art!=null)Save(w,Path.Combine(art,"settings.png"));
                     w.Navigate(Localize.T("アプリ情報"));Pump(120);
                     w.Close();if(w.IsVisible)throw new Exception("Window did not go to tray");

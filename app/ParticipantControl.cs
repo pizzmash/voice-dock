@@ -58,6 +58,7 @@ namespace VoiceDock
         readonly Button mode,mute;
         readonly System.Windows.Threading.DispatcherTimer settle=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(180)};
         bool sync,pending;
+        int wheelRemainder;
         string lastName,lastAvatar;
         public ParticipantControl(Studio studio,ChannelView v,Action micSettings){
             this.studio=studio;id=v.Id;
@@ -81,6 +82,14 @@ namespace VoiceDock
             mute=Ui.Button("",delegate{var c=current.Settings.Copy();c.Mute=false;c.LiveMute=!current.DiscordMuted;Save(c);});
             mute.Width=28;mute.Height=28;mute.Padding=new Thickness(0);mute.BorderThickness=new Thickness(0);mute.Background=Brushes.Transparent;
             mute.Visibility=v.Local?Visibility.Collapsed:Visibility.Visible;Ui.At(row,mute,5);
+            track.PreviewMouseWheel+=delegate(object sender,System.Windows.Input.MouseWheelEventArgs e){
+                if(manual.Visibility!=Visibility.Visible || current.Local)return;
+                wheelRemainder+=e.Delta;
+                int steps=wheelRemainder/System.Windows.Input.Mouse.MouseWheelDeltaForOneLine;
+                wheelRemainder%=System.Windows.Input.Mouse.MouseWheelDeltaForOneLine;
+                manual.Value=Math.Max(manual.Minimum,Math.Min(manual.Maximum,manual.Value+steps*manual.SmallChange));
+                e.Handled=true;
+            };
             manual.ValueChanged+=delegate{if(!sync){pending=true;gauge.Update(manual.Value,true);settle.Stop();settle.Start();}};
             settle.Tick+=delegate{if(!manual.IsMouseCaptureWithin)Commit();};
             Unloaded+=delegate{Commit();};
@@ -134,6 +143,7 @@ namespace VoiceDock
             string label=Localize.T(v.Local?"マイク設定":agc?"自動補正":"手動固定");
             mode.Content=label;Ui.Name(mode,label+" "+v.Name);mode.Background=Ui.B(agc?"#35333E":"#494253");
             if(v.Local)return;
+            if(agc)wheelRemainder=0;
             manual.Visibility=agc?Visibility.Collapsed:Visibility.Visible;
             double volume=v.AppliedVolume;
             if(!agc){
