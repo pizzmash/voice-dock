@@ -25,9 +25,9 @@ try {
     for($i=0;$i -lt 40;$i++){ $p.Refresh();if($p.MainWindowHandle -ne 0){break};Start-Sleep -Milliseconds 200 }
     if($p.MainWindowHandle -eq 0){throw 'Window not restored'}
     $root=[Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
-    Invoke-Name $root 'デモを開始'
+    Invoke-Name $root 'デモで試す'
     Start-Sleep -Seconds 2
-    foreach($name in @('あおい','蓮','ミナ')){if(!(Search-Name $root $name)){throw "Missing demo participant: $name"}}
+    foreach($name in @('Alpha','Bravo','Charlie')){if(!(Search-Name $root $name)){throw "Missing demo participant: $name"}}
     Invoke-Name $root 'OBS オーバーレイ'
     Start-Sleep -Milliseconds 200
     if(!(Search-Name $root 'ブラウザソース URL')){throw 'OBS panel missing'}
@@ -36,7 +36,7 @@ try {
     if(!(Search-Name $root '参加者の初期設定')){throw 'Participant defaults missing'}
     Invoke-Name $root 'ミキサー'
     Invoke-Name $root 'デモを終了'
-    for($i=0;$i -lt 40;$i++){if((Search-Name $root 'デモを開始') -and !(Search-Name $root 'ミナ')){break};Start-Sleep -Milliseconds 150}
-    if(!(Search-Name $root 'デモを開始') -or (Search-Name $root 'ミナ')){throw 'Stale demo roster'}
+    for($i=0;$i -lt 40;$i++){if((Search-Name $root 'デモで試す') -and !(Search-Name $root 'Charlie')){break};Start-Sleep -Milliseconds 150}
+    if(!(Search-Name $root 'デモで試す') -or (Search-Name $root 'Charlie')){throw 'Stale demo roster'}
     'PASS: release EXE, tray restore by relaunch, demo participants, OBS page, participant defaults, disconnect'
 } finally { if(!$p.HasExited){$p.Kill();$p.WaitForExit()}; Remove-Item -LiteralPath $exe;[IO.Directory]::Delete($temp) }

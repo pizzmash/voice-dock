@@ -11,8 +11,8 @@ namespace VoiceDock
 {
     internal static class Ui
     {
-        internal const string Ink="#21352F", Muted="#536B60", Canvas="#F4F6F1", Paper="#FFFFFF", Line="#D8E1D9",
-            Green="#24745C", Mint="#DDEDE4", Dark="#17292B", Rail="#243A3B", Coral="#FF9A71";
+        internal const string Ink="#EDEDF1", Muted="#B6B6C2", Canvas="#1D1E23", Paper="#24252C", Line="#393A42",
+            Green="#80CBAA", Mint="#393540", Dark="#14151A", Rail="#303138", Coral="#FF9A71";
         static readonly System.Collections.Generic.Dictionary<string,Brush> brushes=new System.Collections.Generic.Dictionary<string,Brush>();
         internal static Brush B(string value){
             Brush existing;if(brushes.TryGetValue(value,out existing))return existing;
@@ -43,7 +43,7 @@ namespace VoiceDock
         }
         internal static Button Button(string label,Action click,int glyph=0,bool primary=false){
             var b=new Button{Content=glyph==0?(object)label:Row(Icon(glyph,14,primary?"#FFFFFF":Ink).Margin(0,0,8),Text(label,13,primary?"#FFFFFF":Ink,true))};
-            if(primary){b.Background=B(Green);b.Foreground=B("#FFFFFF");b.BorderBrush=B(Green);}
+            if(primary){b.Background=B("#5865F2");b.Foreground=B("#FFFFFF");b.BorderBrush=B(Green);}
             AutomationProperties.SetName(b,label);b.Click+=delegate{click();};return b;
         }
         internal static Grid Columns(params double[] widths){
@@ -70,11 +70,14 @@ namespace VoiceDock
                 Uri uri;
                 if(!Uri.TryCreate(url,UriKind.Absolute,out uri)||uri.Scheme!="https"||
                     (uri.Host!="cdn.discordapp.com" && uri.Host!="media.discordapp.net"))return null;
+                // A cached RPC login skips token exchange, which used to be the only TLS setup.
+                if(System.Net.ServicePointManager.SecurityProtocol!=System.Net.SecurityProtocolType.SystemDefault)
+                    System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
                 im.UriSource=uri;im.EndInit();return im;
             }catch(Exception){return null;}
         }
         internal static Border Portrait(string name,string url,double size,int variant){
-            var palette=new[]{"#D7E8DB","#F5DED1","#DFE4EE"};var g=new Grid();
+            var palette=new[]{"#414655","#514153","#374B48"};var g=new Grid();
             var initials=Text(String.IsNullOrWhiteSpace(name)?"?":System.Globalization.StringInfo.GetNextTextElement(name),size*.4,Ink,true);
             initials.HorizontalAlignment=HorizontalAlignment.Center;g.Children.Add(initials);
             var image=Avatar(url);
