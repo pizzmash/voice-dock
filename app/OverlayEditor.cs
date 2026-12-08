@@ -51,7 +51,7 @@ namespace VoiceDock
             Ui.At(sizes,Ui.Col(Range(Localize.T("間隔"),"gap",0,100," px"),Range(Localize.T("非発話時の不透明度"),"opacity",0,100," %")).Margin(22),1);
             controls.Children.Add(sizes.Margin(0,12));controls.Children.Add(Ui.Row(Check(Localize.T("表示名"),"names","1","0"),
                 Check(Localize.T("発話中のみ"),"hideSilent","1","0"),Check(Localize.T("発話アニメーション"),"animation","pulse","none")).Margin(0,10));
-            var filters=new Expander{Header=Localize.T("表示順・非表示のユーザー"),Margin=new Thickness(0,14,0,0)};
+            var filters=new Expander{Header=Ui.Text(Localize.T("表示順・非表示のユーザー")),Margin=new Thickness(0,14,0,0)};
             var fields=Ui.Columns(-1,-1);Ui.At(fields,Field(Localize.T("表示順の ID（カンマ区切り）"),"order"),0);Ui.At(fields,Field(Localize.T("非表示の ID"),"hide").Margin(12),1);
             filters.Content=fields;controls.Children.Add(filters);
             Children.Add(Ui.Wrapped(Localize.T("音声は OBS の「デスクトップ音声」で PC 全体を、「アプリケーション音声キャプチャ」で Discord のみを取り込めます。")).Margin(2,8));Children.Add(Ui.Box(controls).Margin(0,10));
