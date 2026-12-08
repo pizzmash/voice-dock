@@ -32,6 +32,7 @@ namespace VoiceDock
         readonly OverlayEditor overlay;
         readonly ContentControl headerAction=new ContentControl{VerticalAlignment=VerticalAlignment.Center};
         readonly TextBlock pauseLabel=Ui.Text("",13,Ui.Ink,true);
+        readonly TextBlock micStatus = Ui.Wrapped("");
         bool closing;
         string page="",lastNote;
         internal DockWindow(Studio studio,string displayKey=@"Software\VoiceDock\Display"){
@@ -115,6 +116,7 @@ namespace VoiceDock
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("参加者の初期設定"),17,Ui.Ink,true),on.Margin(0,14),
                 Ui.Row(Ui.Text(Localize.T("目標レベル")),target.Margin(12),t).Margin(0,12),Ui.Row(Ui.Text(Localize.T("手動調整　")),trim.Margin(12),m),
                 Ui.Row(save,saved.Margin(8)).Margin(0,10))));
+            BuildMicSettings();
             const string run=@"Software\Microsoft\Windows\CurrentVersion\Run";
             var startup=new CheckBox{Content=Localize.T("Windows サインイン時に通知領域で起動")};
             try{using(var r=Registry.CurrentUser.OpenSubKey(run))startup.IsChecked=r!=null&&r.GetValue("VoiceDock")!=null;}catch(UnauthorizedAccessException){startup.IsEnabled=false;}
@@ -124,6 +126,34 @@ namespace VoiceDock
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("起動と常駐"),17,Ui.Ink,true),startup.Margin(0,12),Ui.Wrapped(Localize.T("ウィンドウを閉じると通知領域で動作します。停止するにはトレイメニューの「終了」を選んでください。")).Margin(0,10))).Margin(0,12));
             var auth=Ui.Button(Localize.T("Discord と連携"),()=>studio.Authorize(),0xE71B);auth.HorizontalAlignment=HorizontalAlignment.Left;
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("Discord 連携"),17,Ui.Ink,true),auth.Margin(0,10))).Margin(0,12));
+        }
+        void BuildMicSettings(){
+            var previous = studio.MicSettings;
+            var enable = new CheckBox { Content = Localize.T("配信マイクの自動調整"), IsChecked = previous.Enabled };
+            var port = new TextBox { Text = previous.Port.ToString(), Width = 72 };
+            var password = new PasswordBox { Width = 170 };
+            try { password.Password = previous.Password(); } catch (System.Security.Cryptography.CryptographicException) { }
+            catch (FormatException) { }
+            var microphone = new TextBox { Text = previous.Microphone, Width = 200 };
+            var discord = new TextBox { Text = previous.Discord, Width = 200 };
+            var error = Ui.Wrapped("");
+            var apply = Ui.Button(Localize.T("適用"), delegate {
+                int number;
+                Int32.TryParse(port.Text, out number);
+                var config = new ObsMicSettings { Enabled = enable.IsChecked == true, Port = number,
+                    Microphone = microphone.Text, Discord = discord.Text };
+                if (config.Enabled && !config.Valid()) { error.Text = Localize.T("ポートと異なる2つの入力名を指定してください。"); return; }
+                try { config.SetPassword(password.Password); }
+                catch (System.Security.Cryptography.CryptographicException) { error.Text = Localize.T("パスワードを保存できませんでした。"); return; }
+                studio.ConfigureMic(config);
+                error.Text = "";
+            });
+            settings.Children.Add(Ui.Box(Ui.Col(enable,
+                Ui.Wrapped(Localize.T("OBS の WebSocket サーバーを有効にし、音声ミキサーに表示される入力名を指定してください。")).Margin(0,8),
+                Ui.Row(Ui.Text(Localize.T("ポート")),port.Margin(8),Ui.Text(Localize.T("パスワード")).Margin(12),password.Margin(8)).Margin(0,8),
+                Ui.Row(Ui.Text(Localize.T("マイク入力")),microphone.Margin(8)).Margin(0,8),
+                Ui.Row(Ui.Text(Localize.T("Discord 音声入力")),discord.Margin(8)).Margin(0,8),
+                Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12));
         }
         void BuildAbout(){
             about.Children.Add(Ui.Box(Ui.Col(Ui.Row(new Image{Source=Icon,Width=52,Height=52},Ui.Col(Ui.Text("VoiceDock",24,Ui.Ink,true),Ui.Text("Version 0.3.0   ·   Windows x64",12,Ui.Muted)).Margin(14)),
@@ -143,6 +173,7 @@ namespace VoiceDock
             return "接続を確認中";
         }
         internal void Update(){
+            micStatus.Text = Localize.T(studio.MicStatus);
             var rows=studio.Snapshot();string raw=studio.SourceStatus;bool demoMode=studio.Demo;
             string state=Localize.Diagnostic(ConnectionState(raw.Split(new[]{" / "},StringSplitOptions.None)[0],demoMode));
             demo.Content=demoMode?Localize.T("デモを終了"):Localize.T("デモを開始");Ui.Name(demo,demo.Content.ToString());

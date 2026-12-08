@@ -90,6 +90,51 @@ function probeMovie(movie) {
   assert.ok(red>=3&&greenBoth>=3,'fixed overlay changed color, layout and speaker states in recorded video');
 }
 
+async function testMicrophone(port,password,version) {
+  // Loop a generated waveform through isolated OBS inputs. No hardware capture.
+  const wav=Buffer.alloc(44+96000);
+  wav.write('RIFF'); wav.writeUInt32LE(wav.length-8,4); wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16); wav.writeUInt16LE(1,20); wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(48000,24); wav.writeUInt32LE(96000,28);
+  wav.writeUInt16LE(2,32); wav.writeUInt16LE(16,34); wav.write('data',36); wav.writeUInt32LE(96000,40);
+  for(let i=0;i<48000;i++) wav.writeInt16LE(Math.round(9000*Math.sin(2*Math.PI*440*i/48000)),44+i*2);
+  const tone=path.join(temp,'fixture.wav');
+  await writeFile(tone,wav);
+  for(const inputName of ['FixtureMic','FixtureCall'])
+    await rpc('CreateInput',{sceneName:'Fixture',inputName,inputKind:'ffmpeg_source',
+      inputSettings:{local_file:tone,is_local_file:true,looping:true},sceneItemEnabled:true});
+  const fader=async inputName=>(await rpc('GetInputVolume',{inputName})).inputVolumeDb;
+  const client=spawn(path.join(root,'dist','VoiceDock.Tests.exe'),['--obs-mic-fixture',String(port)],
+    {stdio:['pipe','inherit','inherit'],windowsHide:true,env:{...process.env,VOICEDOCK_FIXTURE_PASSWORD:password}});
+  const exited=once(client,'exit');
+  try {
+    await sleep(2200);
+    assert.equal(await fader('FixtureMic'),0);
+    client.stdin.write('speak\n');
+    for(let i=0;i<40 && await fader('FixtureMic')>=0;i++) await sleep(250);
+    assert.ok(await fader('FixtureMic')<0,'microphone should attenuate during speech');
+    await rpc('SetInputMute',{inputName:'FixtureMic',inputMuted:true});
+    await sleep(300);
+    const held=await fader('FixtureMic');
+    await sleep(2200);
+    assert.equal(await fader('FixtureMic'),held,'muted microphone must hold');
+    assert.equal(await fader('FixtureCall'),0,'only mic fader may change');
+    await rpc('SetInputVolume',{inputName:'FixtureCall',inputVolumeDb:-6});
+    await rpc('SetInputVolume',{inputName:'FixtureMic',inputVolumeDb:-20});
+    await rpc('SetInputMute',{inputName:'FixtureMic',inputMuted:false});
+    // -14.2 dBFS tone, -22 dBFS target and -6 dB reference => about -14 dB mic fader.
+    for(let i=0;i<80 && await fader('FixtureMic') < -15.5;i++) await sleep(250);
+    const matched=await fader('FixtureMic');
+    assert.ok(matched >= -15.5 && matched <= -12,'quiet mic must converge on the reference-adjusted target');
+    await sleep(2600);
+    assert.ok(Math.abs(await fader('FixtureMic')-matched)<0.1,'balanced mic should hold');
+    console.log('PASS: authenticated OBS '+version.obsVersion+' microphone adjustment, speech and mute holds');
+  } finally {
+    client.stdin.end('quit\n');
+    await exited;
+  }
+}
+
 try {
   assert.equal(process.platform,'win32');
   const installed=path.join(process.env.ProgramFiles,'obs-studio');
@@ -121,18 +166,22 @@ try {
   assert.equal((await rpc('GetSceneCollectionList')).currentSceneCollectionName,'VoiceDockQA');
   assert.equal((await rpc('GetSceneList')).currentProgramSceneName,'Fixture');
   assert.equal((await rpc('GetInputList')).inputs.length,0,'no mic or desktop input');
-  for(const [inputName,route] of [['FixtureOverlay','overlay']]){
-    await rpc('CreateInput',{sceneName:'Fixture',inputName,inputKind:'browser_source',inputSettings:{
-      url:base+'/'+route,width:320,height:180,shutdown:false,css:'body{background-color:rgba(0,0,0,0);margin:0;overflow:hidden;}'},sceneItemEnabled:true});
-  }
-  console.log('Portable OBS '+version.obsVersion+'; only the fixed overlay is present.');
-  await sleep(2800);await rpc('StartRecord');await sleep(9200);
-  const report=await rpc('StopRecord');
-  const movie=path.resolve(report.outputPath);
-  assert.equal(path.dirname(movie).toLowerCase(),path.resolve(recording).toLowerCase());
-  let verified=false;
-  for(let attempt=0;attempt<6&&!verified;attempt++){
-    await sleep(400);try{probeMovie(movie);verified=true;}catch(error){if(attempt===5)throw error;}
+  if(process.argv.includes('--mic')) {
+    await testMicrophone(port,password,version);
+  } else {
+    for(const [inputName,route] of [['FixtureOverlay','overlay']]){
+      await rpc('CreateInput',{sceneName:'Fixture',inputName,inputKind:'browser_source',inputSettings:{
+        url:base+'/'+route,width:320,height:180,shutdown:false,css:'body{background-color:rgba(0,0,0,0);margin:0;overflow:hidden;}'},sceneItemEnabled:true});
+    }
+    console.log('Portable OBS '+version.obsVersion+'; only the fixed overlay is present.');
+    await sleep(2800);await rpc('StartRecord');await sleep(9200);
+    const report=await rpc('StopRecord');
+    const movie=path.resolve(report.outputPath);
+    assert.equal(path.dirname(movie).toLowerCase(),path.resolve(recording).toLowerCase());
+    let verified=false;
+    for(let attempt=0;attempt<6&&!verified;attempt++){
+      await sleep(400);try{probeMovie(movie);verified=true;}catch(error){if(attempt===5)throw error;}
+    }
   }
 } catch (e) {
   // Technical diagnostics from our copy only. Do not emit OBS source URLs or keys.

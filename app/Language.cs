@@ -6,6 +6,22 @@ namespace VoiceDock {
     internal static class Localize {
         internal static bool English=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="ja";
         static readonly Dictionary<string,string> strings=new Dictionary<string,string>{
+            {"オフ", "Off"},
+            {"OBS に接続中", "Connecting to OBS"},
+            {"OBS 入力名を確認してください", "Check the OBS input names"},
+            {"OBS のポートとパスワードを確認してください。再接続中", "Reconnecting. Check the OBS port and password."},
+            {"通話での自分の発話を待機中", "Waiting for your speech in a call"},
+            {"OBS でマイクと通話音声の入力を確認してください", "Check that both audio inputs are active in OBS"},
+            {"配信マイクを測定中", "Measuring stream microphone"},
+            {"配信マイクの自動調整", "Automatically level the stream microphone"},
+            {"ポート", "Port"},
+            {"パスワード", "Password"},
+            {"マイク入力", "Microphone input"},
+            {"Discord 音声入力", "Discord audio input"},
+            {"適用", "Apply"},
+            {"ポートと異なる2つの入力名を指定してください。", "Enter a valid port and two different input names."},
+            {"パスワードを保存できませんでした。", "Could not save the password."},
+            {"OBS の WebSocket サーバーを有効にし、音声ミキサーに表示される入力名を指定してください。", "Enable the OBS WebSocket server and enter the input names shown in its audio mixer."},
             {"ローカルPCMアダプター待機中", "Waiting for local PCM adapter"},
             {"ローカルアダプターから参加者・発話状態を受信中（PCM未接続）", "Receiving participants and voice activity from the local adapter (no PCM)"},
             {"ローカルアダプターからPCM受信中（Discord接続は送信側で確認）", "Receiving PCM from the local adapter"},
