@@ -12,7 +12,6 @@ namespace VoiceDock
         readonly Func<bool> speaking;
         readonly Func<double> target;
         readonly Task worker;
-        internal volatile float LevelDb = float.NaN;
         internal volatile string Status = "OBS に接続中";
 
         internal ObsMicControl(ObsMicSettings config, Func<bool> speaking, Func<double> target)
@@ -37,7 +36,6 @@ namespace VoiceDock
                 catch (Exception ex)
                 {
                     if (stop.IsCancellationRequested) return;
-                    LevelDb = float.NaN;
                     Status = ex is InvalidDataException ? "OBS 入力名を確認してください" : "OBS のポートとパスワードを確認してください。再接続中";
                 }
                 await Task.Delay(3000, stop);
@@ -53,7 +51,6 @@ namespace VoiceDock
             while (!stop.IsCancellationRequested)
             {
                 var rms = await obs.Meter(config);
-                LevelDb = rms.HasValue && rms.Value > 0 ? (float)(20 * Math.Log10(rms.Value)) : float.NaN;
                 if (clock.ElapsedMilliseconds - lastSpeech > 2000) window.Reset();
                 if (!rms.HasValue || !speaking())
                 {

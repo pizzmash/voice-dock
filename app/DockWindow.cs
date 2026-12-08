@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Windows.Interop;
-using System.Windows.Shell;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -18,7 +15,6 @@ namespace VoiceDock
     internal sealed class DockWindow : Window
     {
         readonly Studio studio;
-        readonly ChannelView demoSelf=new ChannelView{Id="demo-self",Name="Demo User",Local=true,Avatar=DemoPortraits.Make(3)};
         readonly Forms.NotifyIcon tray;
         readonly System.Drawing.Icon trayIcon;
         readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(130)};
@@ -26,12 +22,12 @@ namespace VoiceDock
         readonly ScrollViewer scroll=new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
         readonly Dictionary<string,Button> navigation=new Dictionary<string,Button>();
         readonly Dictionary<string,ParticipantControl> strips=new Dictionary<string,ParticipantControl>();
-        readonly TextBlock title=Ui.Text("",19,Ui.Ink,true), count=Ui.Text("",12,Ui.Ink,true),
+        readonly TextBlock title=Ui.Text("",31,Ui.Ink,true),subtitle=Ui.Text("",13,Ui.Muted),context=Ui.Text("",12,Ui.Muted),
+            sessionState=Ui.Text("",12,"#ECF6EC",true),status=Ui.Text("",12,Ui.Green,true),notice=Ui.Text("",12,Ui.Muted),
             emptyTitle=Ui.Text("",19,Ui.Ink,true),emptyHint=Ui.Wrapped(""), warning=Ui.Wrapped(""), detailStatus=Ui.Wrapped("");
+        readonly TextBlock[] counts={Ui.Text("0",27,"#F1F6EE",true),Ui.Text("0",27,"#F1F6EE",true),Ui.Text("0",27,"#F1F6EE",true)};
         readonly Button demo,action,pause;
-        readonly Border empty,roster;
-        readonly StackPanel actions=Ui.Row();
-        FrameworkElement micSection;
+        readonly Border empty,summary;
         readonly StackPanel mixer=new StackPanel(),settings=new StackPanel(),about=new StackPanel();
         readonly OverlayEditor overlay;
         readonly ContentControl headerAction=new ContentControl{VerticalAlignment=VerticalAlignment.Center};
@@ -43,37 +39,37 @@ namespace VoiceDock
             this.studio=studio;Title="VoiceDock";Width=1150;Height=805;MinWidth=910;MinHeight=650;
             WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Ui.B(Ui.Canvas);Icon=Ui.Logo();
             FontFamily=new FontFamily("Segoe UI, Yu Gothic UI, Meiryo");FontSize=13;UseLayoutRounding=true;SnapsToDevicePixels=true;
-            var shell=Ui.Columns(182,-1);shell.Background=Ui.B(Ui.Dark);
-            InstallTitleBar(shell);
+            var shell=Ui.Columns(205,-1);shell.Background=Ui.B(Ui.Canvas);Content=shell;
             var rail=new DockPanel{Background=Ui.B(Ui.Dark),LastChildFill=true};
             Ui.At(shell,rail,0);
             var brand=Ui.Row(new Image{Source=Icon,Width=35,Height=35},Ui.Text("VoiceDock",23,"#F1F5EB",true).Margin(9));
             var brandBox=brand.Margin(20,24,0,34);DockPanel.SetDock(brandBox,Dock.Top);rail.Children.Add(brandBox);
-            var lower=new StackPanel{Margin=new Thickness(12,0,12,16)};
-            DockPanel.SetDock(lower,Dock.Bottom);rail.Children.Add(lower);
+            var lower=new StackPanel{Margin=new Thickness(14,0,14,16)};
+            lower.Children.Add(Ui.Text(Localize.T("Discord デスクトップ"),11,"#AFBFBA").Margin(9,0,0,5));lower.Children.Add(sessionState.Margin(9,0,0,12));
+            demo=Ui.Button(Localize.T("デモを開始"),delegate{studio.SetDemo(!studio.Demo);Update();});demo.Background=Ui.B(Ui.Rail);demo.Foreground=Ui.B("#D8E8DF");demo.BorderBrush=Ui.B("#47625B");
+            lower.Children.Add(demo);DockPanel.SetDock(lower,Dock.Bottom);rail.Children.Add(lower);
             nav.Margin=new Thickness(12,0,12,0);rail.Children.Add(nav);
             Nav(Localize.T("ミキサー"),0xE9E9);Nav(Localize.T("OBS オーバーレイ"),0xE7F4);
-            Nav(Localize.T("設定"),0xE713,lower);Nav(Localize.T("アプリ情報"),0xE946,lower);
-            var workspace=new DockPanel();
-            var surface=new Border{Background=Ui.B(Ui.Canvas),CornerRadius=new CornerRadius(12,0,0,0),Child=workspace};
-            Ui.At(shell,surface,1);
-            var bar=Ui.Columns(-1,0);Ui.At(bar,Ui.Row(Ui.Icon(0xE767,17),title.Margin(10)),0);Ui.At(bar,headerAction,1);
-            var top=Ui.Box(bar,"Transparent",0,0,false);top.BorderBrush=Ui.B(Ui.Line);top.BorderThickness=new Thickness(0,0,0,1);
-            top.Height=68;top.Padding=new Thickness(30,0,30,0);DockPanel.SetDock(top,Dock.Top);workspace.Children.Add(top);
+            nav.Children.Add(new Border{Height=1,Background=Ui.B("#354A48"),Margin=new Thickness(8,16,8,13)});
+            Nav(Localize.T("設定"),0xE713);Nav(Localize.T("アプリ情報"),0xE946);
+            var workspace=new DockPanel();Ui.At(shell,workspace,1);
+            var bar=Ui.Columns(-1,0);Ui.At(bar,context,0);Ui.At(bar,Ui.Badge(status,Ui.Mint),1);
+            var top=Ui.Box(bar,"#FCFDF9",0,0,false);top.BorderBrush=Ui.B(Ui.Line);top.BorderThickness=new Thickness(0,0,0,1);
+            top.Padding=new Thickness(30,12,30,12);DockPanel.SetDock(top,Dock.Top);workspace.Children.Add(top);
             scroll.Content=body;body.Margin=new Thickness(30,20,30,20);workspace.Children.Add(scroll);
-            pause=Ui.Button("",delegate{studio.PauseLearning=!studio.PauseLearning;Update();});
+            var heading=Ui.Columns(-1,0);Ui.At(heading,Ui.Col(title,subtitle.Margin(1,3,0,0)),0);Ui.At(heading,headerAction,1);
+            body.Children.Add(heading.Margin(0,0,0,20));
+            pause=Ui.Button(Localize.T("測定を一時停止"),delegate{studio.PauseLearning=!studio.PauseLearning;Update();});
             pause.Content=Ui.Row(Ui.Icon(0xE769).Margin(0,0,7),pauseLabel);
-            demo=Ui.Button(Localize.T("デモを終了"),delegate{studio.SetDemo(false);Update();});
-            actions.Children.Add(pause);actions.Children.Add(demo.Margin(8));
-            mixer.Children.Add(Ui.Row(Ui.Text(Localize.T("参加者"),17,Ui.Ink,true),Ui.Badge(count,Ui.Rail).Margin(8)));
-            warning.Foreground=Ui.B("#F0C69D");mixer.Children.Add(warning.Margin(0,8));
-            var axis=ParticipantControl.Layout();axis.Height=50;
-            Ui.At(axis,Ui.Text(Localize.T("推定発話レベル"),11,Ui.Muted),0);
-            var scale=Ui.Columns(-1,-1,-1);
-            for(int n=0;n<3;n++){var t=Ui.Text((n*100)+"%",11,Ui.Muted);t.HorizontalAlignment=n==0?HorizontalAlignment.Left:n==1?HorizontalAlignment.Center:HorizontalAlignment.Right;Ui.At(scale,t,n);}
-            Ui.At(axis,Ui.Col(Ui.Text(Localize.T("Discord 適用音量"),12,Ui.Muted),scale.Margin(0,4)),1);
-            roster=Ui.Box(Ui.Col(axis,cards),Ui.Paper,18,10,false);mixer.Children.Add(roster.Margin(0,12));
-            action=Ui.Button(Localize.T("Discord と連携"),()=>studio.Authorize(),0xE71B,true);action.HorizontalAlignment=HorizontalAlignment.Center;
+            var stats=Ui.Columns(-1,-1,-1);string[] keys={Localize.T("参加者"),Localize.T("発話中"),Localize.T("自動補正")};
+            for(int i=0;i<3;i++){
+                var item=Ui.Col(Ui.Text(keys[i],12,"#B6CEC0"),Ui.Row(counts[i],Ui.Text(Localize.T("人"),12,"#C1D4C7").Margin(6,9,0,0)));
+                Ui.At(stats,new Border{Child=item,Padding=new Thickness(i==0?0:20,0,0,0),BorderBrush=Ui.B("#456356"),BorderThickness=new Thickness(i==0?0:1,0,0,0)},i);
+            }
+            summary=Ui.Box(stats,"#294638",17,10,false);mixer.Children.Add(summary);warning.Foreground=Ui.B("#854428");mixer.Children.Add(warning.Margin(2,8,2,0));
+            var stripTitle=Ui.Columns(-1,0);Ui.At(stripTitle,Ui.Text(Localize.T("参加者"),16,Ui.Ink,true),0);Ui.At(stripTitle,notice,1);
+            mixer.Children.Add(stripTitle.Margin(0,16,0,10));mixer.Children.Add(cards);
+            action=Ui.Button(Localize.T("Discord と連携"),delegate{studio.Authorize();},0xE71B,true);
             var emptyPanel=Ui.Col(Ui.Icon(0xE720,23,Ui.Green),emptyTitle.Margin(0,13,0,6),emptyHint,action.Margin(0,14));
             action.HorizontalAlignment=HorizontalAlignment.Left;empty=Ui.Box(emptyPanel,Ui.Paper,23);mixer.Children.Add(empty);
             overlay=new OverlayEditor(studio,displayKey);BuildSettings();BuildAbout();
@@ -87,76 +83,27 @@ namespace VoiceDock
             Closed+=delegate{timer.Stop();tray.Visible=false;tray.ContextMenuStrip.Dispose();tray.Dispose();trayIcon.Dispose();};
             timer.Tick+=delegate{if(IsVisible)Update();};timer.Start();Update();
         }
-        void InstallTitleBar(UIElement client){
-            WindowChrome.SetWindowChrome(this,new WindowChrome{
-                CaptionHeight=32,ResizeBorderThickness=SystemParameters.WindowResizeBorderThickness,
-                GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false
-            });
-            var frame=new DockPanel{Background=Ui.B(Ui.Dark)};
-            var caption=new Grid{Height=32,Background=Ui.B(Ui.Dark)};
-            var brand=Ui.Row(new Image{Source=Icon,Width=16,Height=16},Ui.Text("VoiceDock",12).Margin(7));
-            brand.HorizontalAlignment=HorizontalAlignment.Center;caption.Children.Add(brand);
-            var buttons=Ui.Row();buttons.HorizontalAlignment=HorizontalAlignment.Right;
-            buttons.Children.Add(CaptionButton("最小化",0xE921,()=>SystemCommands.MinimizeWindow(this)));
-            var maximize=CaptionButton("最大化",0xE922,delegate{
-                if(WindowState==WindowState.Maximized)SystemCommands.RestoreWindow(this);else SystemCommands.MaximizeWindow(this);
-            });
-            StateChanged+=delegate{
-                bool max=WindowState==WindowState.Maximized;
-                maximize.Content=Ui.Icon(max?0xE923:0xE922,10);Ui.Name(maximize,Localize.T(max?"元に戻す":"最大化"));
-                frame.Margin=max?SystemParameters.WindowResizeBorderThickness:new Thickness(0);
-            };
-            buttons.Children.Add(maximize);buttons.Children.Add(CaptionButton("閉じる",0xE8BB,Close));
-            caption.Children.Add(buttons);DockPanel.SetDock(caption,Dock.Top);frame.Children.Add(caption);
-            frame.Children.Add(client);Content=frame;
-        }
-        Button CaptionButton(string label,int glyph,Action action){
-            var button=Ui.Button(Localize.T(label),action);button.Content=Ui.Icon(glyph,10);
-            button.Width=46;button.Height=32;button.Padding=new Thickness(0);button.Background=Brushes.Transparent;
-            button.BorderThickness=new Thickness(0);button.ToolTip=Localize.T(label);
-            WindowChrome.SetIsHitTestVisibleInChrome(button,true);return button;
-        }
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-
-        protected override void OnSourceInitialized(EventArgs e)
-        {
-            base.OnSourceInitialized(e);
-            if (SystemParameters.HighContrast) return;
-            var handle = new WindowInteropHelper(this).Handle;
-            const int immersiveDarkMode = 20, captionColor = 35, textColor = 36;
-            int enabled = 1;
-            // COLORREF uses BGR order. The title bar background is #14151A.
-            int background = 0x1A1514, foreground = 0xF1EDED;
-            DwmSetWindowAttribute(handle, immersiveDarkMode, ref enabled, sizeof(int));
-            DwmSetWindowAttribute(handle, captionColor, ref background, sizeof(int));
-            DwmSetWindowAttribute(handle, textColor, ref foreground, sizeof(int));
-        }
         internal void Restore(){Show();if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;Activate();Update();}
         internal void ExitApp(){closing=true;Close();}
-        void Nav(string name,int glyph,StackPanel group=null){
+        void Nav(string name,int glyph){
             var button=Ui.Button(name,()=>Navigate(name));button.Content=Ui.Row(Ui.Icon(glyph,17,"#CDE0D3").Margin(0,0,12),Ui.Text(name,14,"#E4EBDF",true));
-            button.BorderThickness=new Thickness(0);
-            button.FocusVisualStyle=(Style)FindResource("NavigationKeyboardFocus");
-            button.HorizontalContentAlignment=HorizontalAlignment.Left;button.Padding=new Thickness(13,11,5,11);
-            navigation.Add(name,button);(group??nav).Children.Add(button.Margin(0,0,0,4));
+            button.HorizontalContentAlignment=HorizontalAlignment.Left;button.Padding=new Thickness(12,10,4,10);
+            navigation.Add(name,button);nav.Children.Add(button.Margin(0,0,0,4));
         }
         internal void Navigate(string selected){
             page=selected;
             foreach(var entry in navigation){
-                bool on=entry.Key==page;entry.Value.Background=Ui.B(on?Ui.Rail:Ui.Dark);
+                bool on=entry.Key==page;entry.Value.Background=Ui.B(on?"#355047":Ui.Dark);entry.Value.BorderBrush=Ui.B(on?"#506A5C":Ui.Dark);
             }
             mixer.Visibility=page==Localize.T("ミキサー")?Visibility.Visible:Visibility.Collapsed;
             overlay.Visibility=page==Localize.T("OBS オーバーレイ")?Visibility.Visible:Visibility.Collapsed;
             settings.Visibility=page==Localize.T("設定")?Visibility.Visible:Visibility.Collapsed;about.Visibility=page==Localize.T("アプリ情報")?Visibility.Visible:Visibility.Collapsed;
             title.Text=page==Localize.T("ミキサー")?Localize.T("通話ミキサー"):page;
-            headerAction.Content=page==Localize.T("ミキサー")?actions:null;
+            subtitle.Text=page==Localize.T("ミキサー")?Localize.T("参加者ごとの音量を調整します。"):page==Localize.T("OBS オーバーレイ")?Localize.T("配信に表示する参加者と発話時の見た目を設定します。"):
+                page==Localize.T("設定")?Localize.T("新しい参加者の初期値と、アプリの起動方法を設定します。"):Localize.T("アプリのバージョンと接続の診断を確認できます。");
+            context.Text=Localize.T("ワークスペース   /   ")+selected;headerAction.Content=page==Localize.T("ミキサー")?pause:null;
             scroll.ScrollToTop();Update();
         }
-        Button DemoStartButton(){
-            return Ui.Button(Localize.T("デモで試す"),delegate{studio.SetDemo(true);Navigate(Localize.T("ミキサー"));});
-        }
-        void OpenMicSettings(){Navigate(Localize.T("設定"));micSection.BringIntoView();}
         void BuildSettings(){
             var c=studio.Defaults;
             var on=new CheckBox{Content=Localize.T("自動音量補正を有効にする"),IsChecked=c.Auto};
@@ -179,7 +126,6 @@ namespace VoiceDock
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("起動と常駐"),17,Ui.Ink,true),startup.Margin(0,12),Ui.Wrapped(Localize.T("ウィンドウを閉じると通知領域で動作します。停止するにはトレイメニューの「終了」を選んでください。")).Margin(0,10))).Margin(0,12));
             var auth=Ui.Button(Localize.T("Discord と連携"),()=>studio.Authorize(),0xE71B);auth.HorizontalAlignment=HorizontalAlignment.Left;
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("Discord 連携"),17,Ui.Ink,true),auth.Margin(0,10))).Margin(0,12));
-            settings.Children.Add(Ui.Box(Ui.Row(Ui.Text(Localize.T("デモモード")),DemoStartButton().Margin(12))).Margin(0,12));
         }
         void BuildMicSettings(){
             var previous = studio.MicSettings;
@@ -190,40 +136,6 @@ namespace VoiceDock
             catch (FormatException) { }
             var microphone = new TextBox { Text = previous.Microphone, Width = 200 };
             var error = Ui.Wrapped("");
-            Button choose = null;
-            choose = Ui.Button(Localize.T("OBS から選択"), async delegate {
-                int number;
-                if (!Int32.TryParse(port.Text, out number) || number < 1 || number > 65535) {
-                    error.Text = Localize.T("OBS のポート番号を確認してください。"); return;
-                }
-                choose.IsEnabled = false;
-                error.Text = Localize.T("OBS の入力を取得中…");
-                try {
-                    var config = new ObsMicSettings { Port = number };
-                    config.SetPassword(password.Password);
-                    var names = await ObsMicConnection.ListMixerInputs(config);
-                    error.Text = names.Count == 0 ? Localize.T("OBS の音声ミキサーに入力がありません。") : "";
-                    if (names.Count == 0 || !choose.IsVisible || !IsActive) return;
-                    var menu = new ContextMenu { PlacementTarget = choose,
-                        Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                        MinWidth = microphone.ActualWidth, Background = Ui.B(Ui.Paper), Foreground = Ui.B(Ui.Ink) };
-                    foreach (string inputName in names) {
-                        string selection = inputName;
-                        var item = new MenuItem { Header = selection, IsCheckable = true, IsChecked = selection == microphone.Text };
-                        item.Click += delegate { microphone.Text = selection; };
-                        menu.Items.Add(item);
-                    }
-                    menu.IsOpen = true;
-                } catch (System.Net.WebSockets.WebSocketException) {
-                    error.Text = Localize.T("OBS のポートとパスワードを確認してください。");
-                } catch (IOException) {
-                    error.Text = Localize.T("OBS のポートとパスワードを確認してください。");
-                } catch (OperationCanceledException) {
-                    error.Text = Localize.T("OBS からの応答がありません。");
-                } catch (System.Security.Cryptography.CryptographicException) {
-                    error.Text = Localize.T("パスワードを保存できませんでした。");
-                } finally { choose.IsEnabled = true; }
-            });
             var apply = Ui.Button(Localize.T("適用"), delegate {
                 int number;
                 Int32.TryParse(port.Text, out number);
@@ -235,11 +147,11 @@ namespace VoiceDock
                 studio.ConfigureMic(config);
                 error.Text = "";
             });
-            micSection=Ui.Box(Ui.Col(enable,
+            settings.Children.Add(Ui.Box(Ui.Col(enable,
                 Ui.Wrapped(Localize.T("OBS の WebSocket サーバーを有効にし、音声ミキサーに表示されるマイク入力名を指定してください。")).Margin(0,8),
                 Ui.Row(Ui.Text(Localize.T("ポート")),port.Margin(8),Ui.Text(Localize.T("パスワード")).Margin(12),password.Margin(8)).Margin(0,8),
-                Ui.Row(Ui.Text(Localize.T("マイク入力")),microphone.Margin(8),choose.Margin(8)).Margin(0,8),
-                Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12);settings.Children.Add(micSection);
+                Ui.Row(Ui.Text(Localize.T("マイク入力")),microphone.Margin(8)).Margin(0,8),
+                Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12));
         }
         void BuildAbout(){
             about.Children.Add(Ui.Box(Ui.Col(Ui.Row(new Image{Source=Icon,Width=52,Height=52},Ui.Col(Ui.Text("VoiceDock",24,Ui.Ink,true),Ui.Text("Version 0.3.0   ·   Windows x64",12,Ui.Muted)).Margin(14)),
@@ -262,30 +174,32 @@ namespace VoiceDock
             micStatus.Text = Localize.T(studio.MicStatus);
             var rows=studio.Snapshot();string raw=studio.SourceStatus;bool demoMode=studio.Demo;
             string state=Localize.Diagnostic(ConnectionState(raw.Split(new[]{" / "},StringSplitOptions.None)[0],demoMode));
-            demo.Visibility=demoMode?Visibility.Visible:Visibility.Collapsed;
-            detailStatus.Text=Localize.Diagnostic(raw);
+            demo.Content=demoMode?Localize.T("デモを終了"):Localize.T("デモを開始");Ui.Name(demo,demo.Content.ToString());
+            status.Text=state;sessionState.Text="●  "+state;detailStatus.Text=Localize.Diagnostic(raw);status.ToolTip=Localize.Diagnostic(raw);
             pauseLabel.Text=studio.PauseLearning?Localize.T("測定を再開"):Localize.T("測定を一時停止");Ui.Name(pause,pauseLabel.Text);
             pause.IsEnabled=rows.Any(r=>!r.Local);
-            pause.Visibility=rows.Length==0?Visibility.Collapsed:Visibility.Visible;
-            if(page==Localize.T("OBS オーバーレイ"))overlay.Refresh(rows);
-            if(demoMode && !rows.Any(v=>v.Local))
-                rows=(new[]{demoSelf}).Concat(rows).ToArray();
-            count.Text=rows.Length.ToString();roster.Visibility=rows.Length==0?Visibility.Collapsed:Visibility.Visible;
+            int speaking=rows.Count(r=>r.Speaking&&!r.Local);
+            counts[0].Text=rows.Length.ToString();counts[1].Text=rows.Count(r=>r.Speaking).ToString();counts[2].Text=rows.Count(r=>!r.Local&&r.Settings.Auto).ToString();
             empty.Visibility=rows.Length==0?Visibility.Visible:Visibility.Collapsed;
             emptyTitle.Text=state==Localize.T("認証待ち")?Localize.T("Discord と連携しましょう"):state==Localize.T("Discord 起動待ち")?Localize.T("Discord を起動してください"):state==Localize.T("通話待機中")?Localize.T("通話への参加を待っています"):state==Localize.T("通話中")?Localize.T("通話相手を待っています"):state;
             emptyHint.Text=state==Localize.T("Discord 起動待ち")?Localize.T("デスクトップ版 Discord を起動してサインインすると、自動的に接続を再試行します。"):state==Localize.T("認証中")?Localize.T("Discord の画面を確認してください。認証が完了すると自動的に切り替わります。"):state==Localize.T("認証待ち")?Localize.T("ボタンを押して、Discord の認可画面で VoiceDock を許可してください。"):state==Localize.T("通話待機中")?Localize.T("Discord で通話に参加すると、この画面に参加者が表示されます。"):Localize.Diagnostic(raw);
             action.Visibility=state==Localize.T("認証待ち")||state==Localize.T("接続エラー")?Visibility.Visible:Visibility.Collapsed;
+            var solo=rows.FirstOrDefault(r=>r.Speaking&&!r.Local);
+            string measurement=solo==null?"":solo.Measurement??Localize.T("測定待ち");
+            if(measurement=="単独発話 / 推定" && solo.Settings.Auto)measurement=Localize.T("自動補正中");
+            notice.Text=studio.PauseLearning?Localize.T("測定を一時停止中"):speaking>1?Localize.T("同時発話のため測定を保留"):rows.Any(r=>r.Measurement!=null&&r.Measurement.Contains("共有"))?Localize.T("共有音声のため測定を保留"):speaking==1?Localize.Diagnostic(measurement):rows.Length==0?"":Localize.T("発話待ち");
             if(raw!=lastNote){
-                lastNote=raw;
+                lastNote=raw;notice.ToolTip=Localize.Diagnostic(raw);
                 System.Windows.Automation.AutomationProperties.SetHelpText(this,raw);
                 string[] alerts={"復元","保存でき","変更でき","再試行","できません","OBS の"};
                 warning.Text=String.Join("　",raw.Split(new[]{" / "},StringSplitOptions.RemoveEmptyEntries).Where(s=>alerts.Any(s.Contains)).Select(Localize.Diagnostic));
                 warning.Visibility=warning.Text.Length==0?Visibility.Collapsed:Visibility.Visible;
             }
+            if(page==Localize.T("OBS オーバーレイ"))overlay.Refresh(rows);
             if(page!=Localize.T("ミキサー"))return;
             var ids=new HashSet<string>(rows.Select(v=>v.Id));
             foreach(string id in strips.Keys.Where(k=>!ids.Contains(k)).ToArray()){cards.Children.Remove(strips[id]);strips.Remove(id);}
-            foreach(var v in rows){ParticipantControl strip;if(!strips.TryGetValue(v.Id,out strip)){strip=new ParticipantControl(studio,v,OpenMicSettings);strips.Add(v.Id,strip);if(v.Local)cards.Children.Insert(0,strip);else cards.Children.Add(strip);}else strip.Refresh(v);}
+            foreach(var v in rows){ParticipantControl strip;if(!strips.TryGetValue(v.Id,out strip)){strip=new ParticipantControl(studio,v);strips.Add(v.Id,strip);cards.Children.Add(strip);}else strip.Refresh(v);}
         }
     }
 }

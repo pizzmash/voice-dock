@@ -96,35 +96,12 @@ namespace VoiceDock
             }
         }
 
-        async Task<IList> MeterInputs(CancellationToken token)
-        {
-            var data = Data(await Receive(token), 5);
-            if (RpcJson.Str(data, "eventType") != "InputVolumeMeters") return null;
-            return RpcJson.Get(RpcJson.Get(data, "eventData"), "inputs") as IList;
-        }
-
-        internal static async Task<List<string>> ListMixerInputs(ObsMicSettings config)
-        {
-            using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5)))
-            using (var obs = new ObsMicConnection(timeout.Token))
-            {
-                await obs.Open(config);
-                IList inputs;
-                do { inputs = await obs.MeterInputs(timeout.Token); } while (inputs == null);
-                var names = new List<string>();
-                foreach (object input in inputs)
-                {
-                    string name = RpcJson.Str(input, "inputName");
-                    if (!String.IsNullOrWhiteSpace(name) && !names.Contains(name)) names.Add(name);
-                }
-                return names;
-            }
-        }
-
         internal async Task<double?> Meter(ObsMicSettings config)
         {
-            IList inputs;
-            using (var timeout = Deadline()) inputs = await MeterInputs(timeout.Token);
+            object data;
+            using (var timeout = Deadline()) data = Data(await Receive(timeout.Token), 5);
+            if (RpcJson.Str(data, "eventType") != "InputVolumeMeters") return null;
+            var inputs = RpcJson.Get(RpcJson.Get(data, "eventData"), "inputs") as IList;
             double? mic = null;
             if (inputs != null) foreach (object input in inputs)
             {

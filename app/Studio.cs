@@ -19,7 +19,6 @@ namespace VoiceDock
         readonly Obs obs;
         ObsMicControl micControl;
         internal ObsMicSettings MicSettings { get { return settings.Data.ObsMic ?? new ObsMicSettings(); } }
-        internal double MicLevel { get { return micControl == null ? double.NaN : micControl.LevelDb; } }
         internal string MicStatus { get { return micControl == null ? "オフ" : micControl.Status; } }
         internal void ConfigureMic(ObsMicSettings config)
         {
@@ -78,10 +77,7 @@ namespace VoiceDock
             updated[id]=value.Normalized(); overrides=updated; settings.Data.Users=updated; settings.Save();
             var session=live; if(session!=null)session.Edited(id,old,updated[id]);
         }
-        ChannelSettings SettingsFor(string id) { ChannelSettings c;
-            if(overrides.TryGetValue(id,out c))return c;
-            if(demo && id=="demo-2"){c=defaults.Copy();c.Auto=false;c.ManualVolume=60;return c;}
-            return defaults; }
+        ChannelSettings SettingsFor(string id) { ChannelSettings c; return overrides.TryGetValue(id,out c)?c:defaults; }
         public ChannelView[] Snapshot()
         {
             return Array.ConvertAll(views, v=>v.Copy());
