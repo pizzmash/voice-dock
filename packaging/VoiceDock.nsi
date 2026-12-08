@@ -1,4 +1,4 @@
-﻿; Build with NSIS 3.x after building dist/VoiceDock.exe.
+; Build with NSIS 3.x after building dist/VoiceDock.exe.
 Unicode true
 RequestExecutionLevel user
 ManifestDPIAware true
@@ -20,13 +20,13 @@ VIAddVersionKey /LANG=1041 "FileVersion" "0.3.0.0"
 VIAddVersionKey /LANG=1041 "FileDescription" "VoiceDock セットアップ"
 VIAddVersionKey /LANG=1041 "LegalCopyright" "VoiceDock"
 Name "${APP}"
-OutFile "../dist/VoiceDock-Setup.exe"
+OutFile "..\dist\VoiceDock-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\VoiceDock"
 ShowInstDetails show
 ShowUninstDetails show
 
-!define MUI_ICON "../app/VoiceDock.ico"
-!define MUI_UNICON "../app/VoiceDock.ico"
+!define MUI_ICON "..\app\VoiceDock.ico"
+!define MUI_UNICON "..\app\VoiceDock.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\VoiceDock.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "$(Launch)"
@@ -84,7 +84,7 @@ FunctionEnd
 
 Section "VoiceDock"
     SetOutPath "$INSTDIR"
-    File "/oname=VoiceDock.exe.pending" "../dist/VoiceDock.exe"
+    File "/oname=VoiceDock.exe.pending" "..\dist\VoiceDock.exe"
     ; Stage first so a failed extraction cannot truncate a previous installation.
     ClearErrors
     IfFileExists "$INSTDIR\VoiceDock.exe" 0 install_new
@@ -95,21 +95,21 @@ install_new:
     ClearErrors
     Rename "$INSTDIR\VoiceDock.exe.pending" "$INSTDIR\VoiceDock.exe"
     IfErrors rollback
-    File "/oname=README.md" "../README.md"
-    File "../README.ja.md"
-    File "../LICENSE"
-    File "/oname=PRODUCT-STATUS.md" "../PRODUCT-STATUS.md"
-    File "../DESKTOP-PLAN.md"
+    File "/oname=README.md" "..\README.md"
+    File "..\README.ja.md"
+    File "..\LICENSE"
+    File "/oname=PRODUCT-STATUS.md" "..\PRODUCT-STATUS.md"
+    File "..\DESKTOP-PLAN.md"
     SetOutPath "$INSTDIR\assets"
-    File "../assets/readme-header.svg"
-    File "../assets/mixer.png"
-    File "../assets/overlay.png"
+    File "..\assets\readme-header.svg"
+    File "..\assets\mixer.png"
+    File "..\assets\overlay.png"
     SetOutPath "$INSTDIR\assets\en"
-    File "../assets/en/mixer.png"
-    File "../assets/en/overlay.png"
+    File "..\assets\en\mixer.png"
+    File "..\assets\en\overlay.png"
     SetOutPath "$INSTDIR"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
-    File "/oname=${SHELL_ICON}" "../app/VoiceDock.ico"
+    File "/oname=${SHELL_ICON}" "..\app\VoiceDock.ico"
     CreateShortcut "$SMPROGRAMS\VoiceDock.lnk" "$INSTDIR\VoiceDock.exe" "" "$INSTDIR\${SHELL_ICON}" 0
     System::Call 'shell32::SHChangeNotify(i 0x2000, i 5, w "$SMPROGRAMS\VoiceDock.lnk", p 0)'
     System::Call 'shell32::SHChangeNotify(i 0x2000, i 5, w "$INSTDIR\VoiceDock.exe", p 0)'
