@@ -22,18 +22,17 @@ namespace VoiceDock
             Check(!window.Observe(0).HasValue, "silence contributed a sample");
             for (int i=0; i<23; i++) Check(!window.Observe(0.1).HasValue, "short speech window");
             Check(Math.Abs(window.Observe(1).Value + 20) < 0.01, "peak changed typical speech level");
-            Check(ObsMicLevel.Next(0,-22,-22,-6) == -1, "reference fader not applied");
-            Check(ObsMicLevel.Next(0,-28,-22,-6) == 0, "balanced mic drift");
-            Check(ObsMicLevel.Next(0,-32,-22,0) == 1, "quiet mic step");
-            Check(ObsMicLevel.Next(6,-32,-22,0) == 6, "boost limit");
-            Check(ObsMicLevel.Next(-100,-40,-22,0) == -100, "zero mic raised");
-            Check(ObsMicLevel.Next(0,-22,-22,-100) == 0, "silent reference changed mic");
-            Console.WriteLine("OBS mic PASS: speech median, reference fader, deadband and gain limits");
+            Check(ObsMicLevel.Next(0,-16,-22) == -1, "loud mic step");
+            Check(ObsMicLevel.Next(0,-22,-22) == 0, "balanced mic drift");
+            Check(ObsMicLevel.Next(0,-32,-22) == 1, "quiet mic step");
+            Check(ObsMicLevel.Next(6,-32,-22) == 6, "boost limit");
+            Check(ObsMicLevel.Next(-100,-40,-22) == -100, "zero mic raised");
+            Console.WriteLine("OBS mic PASS: speech median, shared target, deadband and gain limits");
         }
 
         static void MicFixture(int port)
         {
-            var config = new ObsMicSettings { Enabled=true, Microphone="FixtureMic", Discord="FixtureCall", Port=port };
+            var config = new ObsMicSettings { Enabled=true, Microphone="FixtureMic", Port=port };
             config.SetPassword(Environment.GetEnvironmentVariable("VOICEDOCK_FIXTURE_PASSWORD"));
             int speech = 0;
             using (var mic = new ObsMicControl(config, () => Volatile.Read(ref speech) == 1, () => -22))

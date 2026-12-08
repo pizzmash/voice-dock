@@ -45,7 +45,6 @@ namespace VoiceDock
         async Task Level(ObsMicConnection obs, ObsMicSettings config, CancellationToken stop)
         {
             var mic = new { inputName = config.Microphone };
-            var discord = new { inputName = config.Discord };
             var window = new ObsMicLevel();
             var clock = Stopwatch.StartNew();
             long lastSpeech = -3000;
@@ -55,7 +54,7 @@ namespace VoiceDock
                 if (clock.ElapsedMilliseconds - lastSpeech > 2000) window.Reset();
                 if (!rms.HasValue || !speaking())
                 {
-                    Status = rms.HasValue ? "通話での自分の発話を待機中" : "OBS でマイクと通話音声の入力を確認してください";
+                    Status = rms.HasValue ? "通話での自分の発話を待機中" : "OBS でマイク入力を確認してください";
                     if (!rms.HasValue) window.Reset();
                     continue;
                 }
@@ -65,11 +64,9 @@ namespace VoiceDock
                 var measured = window.Observe(rms.Value);
                 if (!measured.HasValue) continue;
 
-                if (RpcJson.IsTrue(await obs.Request("GetInputMute", mic), "inputMuted") ||
-                    RpcJson.IsTrue(await obs.Request("GetInputMute", discord), "inputMuted")) continue;
+                if (RpcJson.IsTrue(await obs.Request("GetInputMute", mic), "inputMuted")) continue;
                 double current = await Fader(obs, config.Microphone);
-                double reference = await Fader(obs, config.Discord);
-                double next = ObsMicLevel.Next(current, measured.Value, target(), reference);
+                double next = ObsMicLevel.Next(current, measured.Value, target());
                 if (next != current && speaking() && !stop.IsCancellationRequested)
                     await obs.Request("SetInputVolume", new { inputName = config.Microphone, inputVolumeDb = next });
             }

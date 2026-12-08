@@ -102,19 +102,17 @@ namespace VoiceDock
             using (var timeout = Deadline()) data = Data(await Receive(timeout.Token), 5);
             if (RpcJson.Str(data, "eventType") != "InputVolumeMeters") return null;
             var inputs = RpcJson.Get(RpcJson.Get(data, "eventData"), "inputs") as IList;
-            bool discordActive = false;
             double? mic = null;
             if (inputs != null) foreach (object input in inputs)
             {
                 string name = RpcJson.Str(input, "inputName");
-                if (name == config.Discord) discordActive = true;
                 if (name != config.Microphone) continue;
                 mic = 0;
                 var channels = RpcJson.Get(input, "inputLevelsMul") as IList;
                 if (channels != null) foreach (IList channel in channels)
                     if (channel.Count > 0) mic = Math.Max(mic.Value, Convert.ToDouble(channel[0]));
             }
-            return discordActive ? mic : null;
+            return mic;
         }
 
         public void Dispose() { socket.Dispose(); }

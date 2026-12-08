@@ -10,7 +10,6 @@ namespace VoiceDock
         public bool Enabled { get; set; }
         public int Port { get; set; }
         public string Microphone { get; set; }
-        public string Discord { get; set; }
         public string ProtectedPassword { get; set; }
         public ObsMicSettings() { Port = 4455; }
 
@@ -29,8 +28,7 @@ namespace VoiceDock
 
         internal bool Valid()
         {
-            return Port > 0 && Port <= 65535 && !String.IsNullOrWhiteSpace(Microphone)
-                && !String.IsNullOrWhiteSpace(Discord) && Microphone != Discord;
+            return Port > 0 && Port <= 65535 && !String.IsNullOrWhiteSpace(Microphone);
         }
     }
 
@@ -51,10 +49,10 @@ namespace VoiceDock
             return median;
         }
 
-        internal static double Next(double current, double measured, double target, double discordFader)
+        internal static double Next(double current, double measured, double target)
         {
-            double error = target + discordFader - measured;
-            if (Math.Abs(error) <= 1.5 || current <= -96 || discordFader <= -96) return current;
+            double error = target - measured;
+            if (Math.Abs(error) <= 1.5 || current <= -96) return current;
             // Limit each adjustment to 1 dB. Never amplify past +6 dB.
             if (error > 0) return Math.Max(current, Math.Min(6, current + Math.Min(error, 1)));
             return Math.Max(-96, current + Math.Max(error, -1));

@@ -135,24 +135,22 @@ namespace VoiceDock
             try { password.Password = previous.Password(); } catch (System.Security.Cryptography.CryptographicException) { }
             catch (FormatException) { }
             var microphone = new TextBox { Text = previous.Microphone, Width = 200 };
-            var discord = new TextBox { Text = previous.Discord, Width = 200 };
             var error = Ui.Wrapped("");
             var apply = Ui.Button(Localize.T("適用"), delegate {
                 int number;
                 Int32.TryParse(port.Text, out number);
                 var config = new ObsMicSettings { Enabled = enable.IsChecked == true, Port = number,
-                    Microphone = microphone.Text, Discord = discord.Text };
-                if (config.Enabled && !config.Valid()) { error.Text = Localize.T("ポートと異なる2つの入力名を指定してください。"); return; }
+                    Microphone = microphone.Text };
+                if (config.Enabled && !config.Valid()) { error.Text = Localize.T("ポートとマイク入力名を指定してください。"); return; }
                 try { config.SetPassword(password.Password); }
                 catch (System.Security.Cryptography.CryptographicException) { error.Text = Localize.T("パスワードを保存できませんでした。"); return; }
                 studio.ConfigureMic(config);
                 error.Text = "";
             });
             settings.Children.Add(Ui.Box(Ui.Col(enable,
-                Ui.Wrapped(Localize.T("OBS の WebSocket サーバーを有効にし、音声ミキサーに表示される入力名を指定してください。")).Margin(0,8),
+                Ui.Wrapped(Localize.T("OBS の WebSocket サーバーを有効にし、音声ミキサーに表示されるマイク入力名を指定してください。")).Margin(0,8),
                 Ui.Row(Ui.Text(Localize.T("ポート")),port.Margin(8),Ui.Text(Localize.T("パスワード")).Margin(12),password.Margin(8)).Margin(0,8),
                 Ui.Row(Ui.Text(Localize.T("マイク入力")),microphone.Margin(8)).Margin(0,8),
-                Ui.Row(Ui.Text(Localize.T("Discord 音声入力")),discord.Margin(8)).Margin(0,8),
                 Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12));
         }
         void BuildAbout(){

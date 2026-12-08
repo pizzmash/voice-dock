@@ -100,8 +100,7 @@ async function testMicrophone(port,password,version) {
   for(let i=0;i<48000;i++) wav.writeInt16LE(Math.round(9000*Math.sin(2*Math.PI*440*i/48000)),44+i*2);
   const tone=path.join(temp,'fixture.wav');
   await writeFile(tone,wav);
-  for(const inputName of ['FixtureMic','FixtureCall'])
-    await rpc('CreateInput',{sceneName:'Fixture',inputName,inputKind:'ffmpeg_source',
+  await rpc('CreateInput',{sceneName:'Fixture',inputName:'FixtureMic',inputKind:'ffmpeg_source',
       inputSettings:{local_file:tone,is_local_file:true,looping:true},sceneItemEnabled:true});
   const fader=async inputName=>(await rpc('GetInputVolume',{inputName})).inputVolumeDb;
   const client=spawn(path.join(root,'dist','VoiceDock.Tests.exe'),['--obs-mic-fixture',String(port)],
@@ -118,14 +117,12 @@ async function testMicrophone(port,password,version) {
     const held=await fader('FixtureMic');
     await sleep(2200);
     assert.equal(await fader('FixtureMic'),held,'muted microphone must hold');
-    assert.equal(await fader('FixtureCall'),0,'only mic fader may change');
-    await rpc('SetInputVolume',{inputName:'FixtureCall',inputVolumeDb:-6});
-    await rpc('SetInputVolume',{inputName:'FixtureMic',inputVolumeDb:-20});
+    await rpc('SetInputVolume',{inputName:'FixtureMic',inputVolumeDb:-14});
     await rpc('SetInputMute',{inputName:'FixtureMic',inputMuted:false});
-    // -14.2 dBFS tone, -22 dBFS target and -6 dB reference => about -14 dB mic fader.
-    for(let i=0;i<80 && await fader('FixtureMic') < -15.5;i++) await sleep(250);
+    // -14.2 dBFS tone, -22 dBFS target => about -8 dB mic fader.
+    for(let i=0;i<80 && await fader('FixtureMic') < -9.5;i++) await sleep(250);
     const matched=await fader('FixtureMic');
-    assert.ok(matched >= -15.5 && matched <= -12,'quiet mic must converge on the reference-adjusted target');
+    assert.ok(matched >= -9.5 && matched <= -6,'quiet mic must converge on the shared target');
     await sleep(2600);
     assert.ok(Math.abs(await fader('FixtureMic')-matched)<0.1,'balanced mic should hold');
     console.log('PASS: authenticated OBS '+version.obsVersion+' microphone adjustment, speech and mute holds');
