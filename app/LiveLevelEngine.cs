@@ -58,8 +58,9 @@ namespace VoiceDock
             // Discard the tail without charging it to either speaker, including hidden
             // A -> B -> A transitions between two snapshots (the event timestamp changes).
             tail.Clear();
-            State state;
-            if (solo != null && users.TryGetValue(solo, out state)) state.Window.Clear();
+            // Frames already admitted beyond both speech guards belong to that user.
+            // Keep them across short turns. Never carry the undecided tail across a switch.
+            if (contaminated) foreach (var state in users.Values) state.Window.Clear();
             changed = eventMs; entered = Math.Max(previous,eventMs);
             solo = one; overlap = several; dirty = contaminated;
         }
@@ -110,7 +111,7 @@ namespace VoiceDock
                 st.Proposed = -1;
                 v.CorrectionPoints = actual >= 0 && st.Base >= 0 ? actual - st.Base : 0;
             }
-            if (actual <= 0) { v.Status = "ミュート・音量未取得 / 保留"; tail.Clear(); return null; }
+            if (actual == 0) { v.Status = "ミュート・音量ゼロ / 保留"; tail.Clear(); return null; }
             if (frameMs < Math.Max(unsafeUntil, Math.Max(entered + StartGuard, st.SettledAfter))) {
                 v.Status = "切替・安定待ち"; return null;
             }
@@ -125,7 +126,6 @@ namespace VoiceDock
             var candidate = tail.Dequeue();
             if (Double.IsNaN(candidate.Db)) { v.Status = "無音・ノイズ / 保留"; return null; }
             if (st.LastSample >= 0 && candidate.Ms - st.LastSample > 30000) st.NewEvidence();
-            else if (st.LastSample >= 0 && candidate.Ms - st.LastSample > 1000) st.Window.Clear();
             st.LastSample = candidate.Ms;
             st.Window.Add(candidate.Db);
             if (st.Window.Count < WindowFrames) { v.Status = "単独発話を測定中"; return null; }
@@ -140,6 +140,7 @@ namespace VoiceDock
             v.Confidence = Math.Min(1, st.Windows / 3.0);
             v.LastMeasuredMs = candidate.Ms;
             v.Status = v.Confidence < 1 ? "単独発話 / サンプル収集中" : "単独発話 / 推定";
+            if (actual < 0) { v.Status = "音量設定の取得待ち / 測定のみ"; return null; }
             if (!cfg.Auto || v.Confidence < 1 || frameMs - st.LastProposal < 2600) return null;
             double target = Math.Max(-52, Math.Min(-7, cfg.TargetDb + cfg.ManualDb));
             bool staleBracket = frameMs - st.BracketTime > 120000 && Math.Abs(v.EstimateDb - st.BracketDb) > 5;
