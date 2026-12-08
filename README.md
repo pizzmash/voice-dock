@@ -24,7 +24,7 @@
 
 ## Take it for a spin
 
-Run the installer or open the portable EXE on **Windows x64 with .NET Framework 4.8**. Choose **Start demo** to explore a silent three-person mix without signing in. VoiceDock follows your Windows display language (English or Japanese). Use `--lang=en` or `--lang=ja` at startup to choose a language.
+Run the installer or open the portable EXE on **Windows x64 with .NET Framework 4.8**. Choose **Try demo** to explore a silent three-person mix without signing in. VoiceDock follows your Windows display language (English or Japanese). Use `--lang=en` or `--lang=ja` at startup to choose a language.
 
 For a live call, open Discord desktop, choose **Connect to Discord** in VoiceDock, and authorize the connection. Discord RPC access for this preview has been tested with the developer account. The demo works independently of RPC access.
 
@@ -38,7 +38,7 @@ The overlay is silent. For the call audio, add **Application Audio Capture** and
 
 ## Match your stream microphone to the call
 
-Enable the server under **Tools → WebSocket Server Settings** in OBS. In VoiceDock **Settings**, enable **Automatically level the stream microphone**, enter the local OBS port, password and the microphone input name shown in the OBS audio mixer, then select **Apply**.
+Enable the server under **Tools → WebSocket Server Settings** in OBS. In VoiceDock **Settings**, enable **Automatically level the stream microphone**, enter the local OBS port and password, choose your microphone with **Select from OBS**, then select **Apply**. You can also type the input name.
 
 During your Discord speaking turns, VoiceDock measures the filtered microphone and moves its OBS fader toward the default participant target. Pausing measurement, entering demo mode or leaving the call suspends adjustment. Disabling the feature or quitting leaves the fader at its last position.
 

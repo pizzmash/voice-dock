@@ -9,6 +9,7 @@ SetCompressor /SOLID zlib
 !include "x64.nsh"
 
 !define APP "VoiceDock"
+!define SHELL_ICON "VoiceDock-blurple.ico"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\VoiceDock"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 
@@ -62,6 +63,9 @@ LangString RemoveFailed 1041 "VoiceDock.exe を削除できませんでした。
 !macroend
 
 Function .onInit
+    ${IfNot} ${Silent}
+        !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
     ${IfNot} ${RunningX64}
         MessageBox MB_ICONEXCLAMATION|MB_OK "$(Need64)" /SD IDOK
         SetErrorLevel 3
@@ -105,12 +109,15 @@ install_new:
     File "../assets/en/overlay.png"
     SetOutPath "$INSTDIR"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
-    CreateShortcut "$SMPROGRAMS\VoiceDock.lnk" "$INSTDIR\VoiceDock.exe"
+    File "/oname=${SHELL_ICON}" "../app/VoiceDock.ico"
+    CreateShortcut "$SMPROGRAMS\VoiceDock.lnk" "$INSTDIR\VoiceDock.exe" "" "$INSTDIR\${SHELL_ICON}" 0
+    System::Call 'shell32::SHChangeNotify(i 0x2000, i 5, w "$SMPROGRAMS\VoiceDock.lnk", p 0)'
+    System::Call 'shell32::SHChangeNotify(i 0x2000, i 5, w "$INSTDIR\VoiceDock.exe", p 0)'
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "0.3.0"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\VoiceDock.exe,0"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${SHELL_ICON},0"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
@@ -148,6 +155,7 @@ Section "Uninstall"
     Delete "$INSTDIR\assets\en\overlay.png"
     RMDir "$INSTDIR\assets\en"
     RMDir "$INSTDIR\assets"
+    Delete "$INSTDIR\${SHELL_ICON}"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
     Goto done
