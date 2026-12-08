@@ -56,7 +56,13 @@ namespace VoiceDock
                     }
                     var preview=Children<StackPanel>(w).FirstOrDefault(p=>p.IsVisible&&p.Orientation==Orientation.Horizontal&&p.Children.Count==3&&Children<TextBlock>(p).Any(t=>t.Text=="Alpha")&&Children<TextBlock>(p).Any(t=>t.Text=="Bravo"));
                     if(preview==null)throw new Exception("Overlay preview did not switch to horizontal layout");
-                    w.Navigate(Localize.T("設定"));Pump(120);w.Navigate(Localize.T("アプリ情報"));Pump(120);
+                    w.Navigate(Localize.T("設定"));Pump(120);
+                    var pwd=Children<PasswordBox>(w).Single(p=>p.IsVisible);
+                    var port=Children<TextBox>(w).First(p=>p.IsVisible && p.Text=="4455");
+                    if(pwd.Background.ToString()!=port.Background.ToString() || pwd.Foreground.ToString()!=port.Foreground.ToString())
+                        throw new Exception("Password field does not match the dark input theme");
+                    if(art!=null)Save(w,Path.Combine(art,"settings.png"));
+                    w.Navigate(Localize.T("アプリ情報"));Pump(120);
                     w.Close();if(w.IsVisible)throw new Exception("Window did not go to tray");
                     w.Restore();Pump(120);if(!w.IsVisible)throw new Exception("Window did not restore");
                     Console.WriteLine("PASS WPF mixer, edit, overlay preview, settings, tray hide/restore");

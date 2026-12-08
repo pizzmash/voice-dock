@@ -70,6 +70,9 @@ namespace VoiceDock
                 Uri uri;
                 if(!Uri.TryCreate(url,UriKind.Absolute,out uri)||uri.Scheme!="https"||
                     (uri.Host!="cdn.discordapp.com" && uri.Host!="media.discordapp.net"))return null;
+                // A cached RPC login skips token exchange, which used to be the only TLS setup.
+                if(System.Net.ServicePointManager.SecurityProtocol!=System.Net.SecurityProtocolType.SystemDefault)
+                    System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
                 im.UriSource=uri;im.EndInit();return im;
             }catch(Exception){return null;}
         }

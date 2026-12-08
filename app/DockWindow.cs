@@ -186,6 +186,40 @@ namespace VoiceDock
             catch (FormatException) { }
             var microphone = new TextBox { Text = previous.Microphone, Width = 200 };
             var error = Ui.Wrapped("");
+            Button choose = null;
+            choose = Ui.Button(Localize.T("OBS から選択"), async delegate {
+                int number;
+                if (!Int32.TryParse(port.Text, out number) || number < 1 || number > 65535) {
+                    error.Text = Localize.T("OBS のポート番号を確認してください。"); return;
+                }
+                choose.IsEnabled = false;
+                error.Text = Localize.T("OBS の入力を取得中…");
+                try {
+                    var config = new ObsMicSettings { Port = number };
+                    config.SetPassword(password.Password);
+                    var names = await ObsMicConnection.ListMixerInputs(config);
+                    error.Text = names.Count == 0 ? Localize.T("OBS の音声ミキサーに入力がありません。") : "";
+                    if (names.Count == 0 || !choose.IsVisible || !IsActive) return;
+                    var menu = new ContextMenu { PlacementTarget = choose,
+                        Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                        MinWidth = microphone.ActualWidth, Background = Ui.B(Ui.Paper), Foreground = Ui.B(Ui.Ink) };
+                    foreach (string inputName in names) {
+                        string selection = inputName;
+                        var item = new MenuItem { Header = selection, IsCheckable = true, IsChecked = selection == microphone.Text };
+                        item.Click += delegate { microphone.Text = selection; };
+                        menu.Items.Add(item);
+                    }
+                    menu.IsOpen = true;
+                } catch (System.Net.WebSockets.WebSocketException) {
+                    error.Text = Localize.T("OBS のポートとパスワードを確認してください。");
+                } catch (IOException) {
+                    error.Text = Localize.T("OBS のポートとパスワードを確認してください。");
+                } catch (OperationCanceledException) {
+                    error.Text = Localize.T("OBS からの応答がありません。");
+                } catch (System.Security.Cryptography.CryptographicException) {
+                    error.Text = Localize.T("パスワードを保存できませんでした。");
+                } finally { choose.IsEnabled = true; }
+            });
             var apply = Ui.Button(Localize.T("適用"), delegate {
                 int number;
                 Int32.TryParse(port.Text, out number);
@@ -200,7 +234,7 @@ namespace VoiceDock
             micSection=Ui.Box(Ui.Col(enable,
                 Ui.Wrapped(Localize.T("OBS の WebSocket サーバーを有効にし、音声ミキサーに表示されるマイク入力名を指定してください。")).Margin(0,8),
                 Ui.Row(Ui.Text(Localize.T("ポート")),port.Margin(8),Ui.Text(Localize.T("パスワード")).Margin(12),password.Margin(8)).Margin(0,8),
-                Ui.Row(Ui.Text(Localize.T("マイク入力")),microphone.Margin(8)).Margin(0,8),
+                Ui.Row(Ui.Text(Localize.T("マイク入力")),microphone.Margin(8),choose.Margin(8)).Margin(0,8),
                 Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12);settings.Children.Add(micSection);
         }
         void BuildAbout(){
