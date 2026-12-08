@@ -40,10 +40,10 @@ namespace VoiceDock
                 w.Show();try{
                     Pump(18500);w.Update();Pump(260);
                     var labels=Children<TextBlock>(w).Where(t=>t.IsVisible).ToList();
-                    if(!labels.Any(t=>t.Text=="あおい") || !labels.Any(t=>t.Text==Localize.T("デモモード")))throw new Exception("Demo roster missing");
+                    if(!labels.Any(t=>t.Text=="Alpha") || !labels.Any(t=>t.Text=="Demo User"))throw new Exception("Demo roster missing");
                     if(art!=null){Save(w,Path.Combine(art,"mixer.png"));}
-                    var auto=Children<CheckBox>(w).First(c=>c.IsVisible && (string)c.Content==Localize.T("自動補正"));auto.IsChecked=false;
-                    auto.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                    var auto=Children<Button>(w).First(b=>b.IsVisible&&System.Windows.Automation.AutomationProperties.GetName(b)==Localize.T("自動補正")+" Alpha");
+                    auto.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Pump(220);if(studio.Snapshot()[0].Settings.Auto)throw new Exception("Automatic correction toggle failed");
                     var trim=Children<Slider>(w).First(control=>control.IsVisible && System.Windows.Automation.AutomationProperties.GetName(control).IndexOf(Localize.T("手動調整"),StringComparison.OrdinalIgnoreCase)>=0);
                     trim.Value=132;Pump(500);
@@ -54,7 +54,7 @@ namespace VoiceDock
                     using(var prefs=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(key)){
                         if(prefs==null || Convert.ToInt32(prefs.GetValue("Row"))!=1)throw new Exception("Overlay layout not saved");
                     }
-                    var preview=Children<StackPanel>(w).FirstOrDefault(p=>p.IsVisible&&p.Orientation==Orientation.Horizontal&&p.Children.Count==3&&Children<TextBlock>(p).Any(t=>t.Text=="あおい")&&Children<TextBlock>(p).Any(t=>t.Text=="蓮"));
+                    var preview=Children<StackPanel>(w).FirstOrDefault(p=>p.IsVisible&&p.Orientation==Orientation.Horizontal&&p.Children.Count==3&&Children<TextBlock>(p).Any(t=>t.Text=="Alpha")&&Children<TextBlock>(p).Any(t=>t.Text=="Bravo"));
                     if(preview==null)throw new Exception("Overlay preview did not switch to horizontal layout");
                     w.Navigate(Localize.T("設定"));Pump(120);w.Navigate(Localize.T("アプリ情報"));Pump(120);
                     w.Close();if(w.IsVisible)throw new Exception("Window did not go to tray");

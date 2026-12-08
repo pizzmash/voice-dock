@@ -62,6 +62,9 @@ LangString RemoveFailed 1041 "VoiceDock.exe を削除できませんでした。
 !macroend
 
 Function .onInit
+    ${IfNot} ${Silent}
+        !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
     ${IfNot} ${RunningX64}
         MessageBox MB_ICONEXCLAMATION|MB_OK "$(Need64)" /SD IDOK
         SetErrorLevel 3

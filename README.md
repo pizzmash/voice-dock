@@ -24,7 +24,7 @@
 
 ## Take it for a spin
 
-Run the installer or open the portable EXE on **Windows x64 with .NET Framework 4.8**. Choose **Start demo** to explore a silent three-person mix without signing in. VoiceDock follows your Windows display language (English or Japanese). Use `--lang=en` or `--lang=ja` at startup to choose a language.
+Run the installer or open the portable EXE on **Windows x64 with .NET Framework 4.8**. Choose **Try demo** to explore a silent three-person mix without signing in. VoiceDock follows your Windows display language (English or Japanese). Use `--lang=en` or `--lang=ja` at startup to choose a language.
 
 For a live call, open Discord desktop, choose **Connect to Discord** in VoiceDock, and authorize the connection. Discord RPC access for this preview has been tested with the developer account. The demo works independently of RPC access.
 

@@ -6,6 +6,17 @@ namespace VoiceDock {
     internal static class Localize {
         internal static bool English=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="ja";
         static readonly Dictionary<string,string> strings=new Dictionary<string,string>{
+            {"自分", "You"},
+            {"手動固定", "Manual"},
+            {"マイク設定", "Mic settings"},
+            {"自動補正オフ", "Auto leveling off"},
+            {"デモで試す", "Try demo"},
+            {"Discord 適用音量", "Discord volume"},
+            {"最小化", "Minimize"},
+            {"最大化", "Maximize"},
+            {"閉じる", "Close"},
+            {"元に戻す", "Restore"},
+            {"手動ゲイン", "Gain offset"},
             {"オフ", "Off"},
             {"OBS に接続中", "Connecting to OBS"},
             {"OBS 入力名を確認してください", "Check the OBS microphone input name"},
@@ -113,9 +124,6 @@ namespace VoiceDock {
             {"再試行", "Retry"},
             {"できません", "Unavailable"},
             {"OBS の", "OBS "},
-            {"あおい", "Aoi"},
-            {"蓮", "Ren"},
-            {"ミナ", "Mina"},
             {"キャプチャ停止", "Capture stopped"},
             {"Discord メインプロセスを待機中", "Waiting for the Discord process"},
             {"Discord 音声キャプチャを接続中", "Connecting Discord audio capture"},
