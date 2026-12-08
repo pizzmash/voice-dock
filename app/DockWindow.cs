@@ -43,7 +43,7 @@ namespace VoiceDock
             this.studio=studio;Title="VoiceDock";Width=1150;Height=805;MinWidth=910;MinHeight=650;
             WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Ui.B(Ui.Canvas);Icon=Ui.Logo();
             FontFamily=new FontFamily("Segoe UI, Yu Gothic UI, Meiryo");FontSize=13;UseLayoutRounding=true;SnapsToDevicePixels=true;
-            var shell=Ui.Columns(182,-1);shell.Background=Ui.B(Ui.Canvas);
+            var shell=Ui.Columns(182,-1);shell.Background=Ui.B(Ui.Dark);
             InstallTitleBar(shell);
             var rail=new DockPanel{Background=Ui.B(Ui.Dark),LastChildFill=true};
             Ui.At(shell,rail,0);
@@ -54,9 +54,11 @@ namespace VoiceDock
             nav.Margin=new Thickness(12,0,12,0);rail.Children.Add(nav);
             Nav(Localize.T("ミキサー"),0xE9E9);Nav(Localize.T("OBS オーバーレイ"),0xE7F4);
             Nav(Localize.T("設定"),0xE713,lower);Nav(Localize.T("アプリ情報"),0xE946,lower);
-            var workspace=new DockPanel();Ui.At(shell,workspace,1);
+            var workspace=new DockPanel();
+            var surface=new Border{Background=Ui.B(Ui.Canvas),CornerRadius=new CornerRadius(12,0,0,0),Child=workspace};
+            Ui.At(shell,surface,1);
             var bar=Ui.Columns(-1,0);Ui.At(bar,Ui.Row(Ui.Icon(0xE767,17),title.Margin(10)),0);Ui.At(bar,headerAction,1);
-            var top=Ui.Box(bar,Ui.Canvas,0,0,false);top.BorderBrush=Ui.B(Ui.Line);top.BorderThickness=new Thickness(0,0,0,1);
+            var top=Ui.Box(bar,"Transparent",0,0,false);top.BorderBrush=Ui.B(Ui.Line);top.BorderThickness=new Thickness(0,0,0,1);
             top.Height=68;top.Padding=new Thickness(30,0,30,0);DockPanel.SetDock(top,Dock.Top);workspace.Children.Add(top);
             scroll.Content=body;body.Margin=new Thickness(30,20,30,20);workspace.Children.Add(scroll);
             pause=Ui.Button("",delegate{studio.PauseLearning=!studio.PauseLearning;Update();});
@@ -134,13 +136,15 @@ namespace VoiceDock
         internal void ExitApp(){closing=true;Close();}
         void Nav(string name,int glyph,StackPanel group=null){
             var button=Ui.Button(name,()=>Navigate(name));button.Content=Ui.Row(Ui.Icon(glyph,17,"#CDE0D3").Margin(0,0,12),Ui.Text(name,14,"#E4EBDF",true));
-            button.HorizontalContentAlignment=HorizontalAlignment.Left;button.Padding=new Thickness(12,10,4,10);
+            button.BorderThickness=new Thickness(0);
+            button.FocusVisualStyle=(Style)FindResource("NavigationKeyboardFocus");
+            button.HorizontalContentAlignment=HorizontalAlignment.Left;button.Padding=new Thickness(13,11,5,11);
             navigation.Add(name,button);(group??nav).Children.Add(button.Margin(0,0,0,4));
         }
         internal void Navigate(string selected){
             page=selected;
             foreach(var entry in navigation){
-                bool on=entry.Key==page;entry.Value.Background=Ui.B(on?Ui.Rail:Ui.Dark);entry.Value.BorderBrush=Ui.B(on?Ui.Rail:Ui.Dark);
+                bool on=entry.Key==page;entry.Value.Background=Ui.B(on?Ui.Rail:Ui.Dark);
             }
             mixer.Visibility=page==Localize.T("ミキサー")?Visibility.Visible:Visibility.Collapsed;
             overlay.Visibility=page==Localize.T("OBS オーバーレイ")?Visibility.Visible:Visibility.Collapsed;

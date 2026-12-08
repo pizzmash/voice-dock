@@ -48,7 +48,14 @@ namespace VoiceDock
                     var trim=Children<Slider>(w).First(control=>control.IsVisible && System.Windows.Automation.AutomationProperties.GetName(control).IndexOf(Localize.T("手動調整"),StringComparison.OrdinalIgnoreCase)>=0);
                     trim.Value=132;Pump(500);
                     if(studio.Snapshot()[0].Settings.ManualVolume!=132)throw new Exception("Manual slider did not commit");
-                    w.Navigate(Localize.T("OBS オーバーレイ"));Pump(450);if(art!=null)Save(w,Path.Combine(art,"overlay.png"));
+                    w.Navigate(Localize.T("OBS オーバーレイ"));Pump(450);
+                    var filters=Children<Expander>(w).Single(e=>e.IsVisible);
+                    filters.IsExpanded=true;filters.BringIntoView();Pump(120);
+                    var fields=Children<TextBox>(filters).ToArray();
+                    if(fields.Length!=2 || Math.Abs(fields[0].TranslatePoint(new Point(),filters).Y-fields[1].TranslatePoint(new Point(),filters).Y)>0.5
+                        || Math.Abs(fields[0].ActualHeight-fields[1].ActualHeight)>0.5 || Math.Abs(fields[0].ActualWidth-fields[1].ActualWidth)>1.0)
+                        throw new Exception("Overlay filter fields must align: "+String.Join(", ",fields.Select(f=>f.TranslatePoint(new Point(),filters).Y+"/"+f.ActualWidth+"x"+f.ActualHeight)));
+                    // Capture the compact horizontal preview together with the expanded filters.
                     var horizontal=Children<Button>(w).First(b=>b.IsVisible&&System.Windows.Automation.AutomationProperties.GetName(b)==Localize.T("横並び"));
                     horizontal.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(180);
                     using(var prefs=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(key)){
@@ -56,6 +63,7 @@ namespace VoiceDock
                     }
                     var preview=Children<StackPanel>(w).FirstOrDefault(p=>p.IsVisible&&p.Orientation==Orientation.Horizontal&&p.Children.Count==3&&Children<TextBlock>(p).Any(t=>t.Text=="Alpha")&&Children<TextBlock>(p).Any(t=>t.Text=="Bravo"));
                     if(preview==null)throw new Exception("Overlay preview did not switch to horizontal layout");
+                    if(art!=null){preview.BringIntoView();Pump(120);Save(w,Path.Combine(art,"overlay.png"));}
                     w.Navigate(Localize.T("設定"));Pump(120);
                     var pwd=Children<PasswordBox>(w).Single(p=>p.IsVisible);
                     var port=Children<TextBox>(w).First(p=>p.IsVisible && p.Text=="4455");
