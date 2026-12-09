@@ -65,7 +65,7 @@ namespace VoiceDock
             internal object Row(string id,bool sharing)
             {
                 return new {user=new {id=id,username=id},nick="fixture",
-                    voice_state=new {mute=true,self_stream=sharing},volume=Volume,mute=Mute};
+                    voice_state=new {mute=true,self_stream=sharing},volume=Volume+0.25375366210938,mute=Mute};
             }
             void Serve()
             {
@@ -109,6 +109,12 @@ namespace VoiceDock
             Check(!bad.SettingsKnown && bad.Volume==-1,"nested server mute must not impersonate local preference");
             var unknown=Member(new {user=new {id=User},mute=false,volume=221});
             Check(!unknown.SettingsKnown,"out-of-range volume");
+            var fractional=Member(new {user=new {id=User},mute=false,volume=142.73287963867188});
+            Check(fractional.SettingsKnown && fractional.Volume==143,"fractional Discord slider rounds to nearest percent");
+            foreach(object value in new object[]{-0.1,200.1,"100",null,true})
+                Check(!Member(new {user=new {id=User},mute=false,volume=value}).SettingsKnown,"invalid volume before rounding");
+            foreach(int value in new[]{0,100,200})
+                Check(Member(new {user=new {id=User},mute=false,volume=value}).Volume==value,"integer slider boundary");
             var avatar=Member(new {user=new {id=User,avatar="../../bad"},mute=false,volume=85});
             Check(avatar.Avatar.Contains("/embed/avatars/"),"untrusted avatar path rejected");
 

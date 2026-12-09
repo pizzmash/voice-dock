@@ -117,10 +117,12 @@ namespace VoiceDock
             }
             // Do not allow clipping, impulses, high-frequency broadband noise or silence
             // to steer the loop. A soundboard mixed with normal speech can still look like speech.
-            if (db >= -3 || peak >= 0.985 || (db > -48 && (peak/rms > 7 || crossings > 190))) {
+            if (db >= -3 || peak >= 0.985) {
                 unsafeUntil = frameMs + 900; tail.Clear(); st.Window.Clear(); v.Status = "突発音・ノイズ / 保留"; return null;
             }
-            bool voiced = db >= -55 && crossings >= 2 && crossings <= 190 && peak/rms >= 1.18;
+            // A consonant can exceed the crest or crossing limit for a single
+            // frame. Keep its place in the end guard without counting its level.
+            bool voiced = db >= -55 && crossings >= 2 && crossings <= 190 && peak/rms >= 1.18 && peak/rms <= 7;
             tail.Enqueue(new Frame { Ms = frameMs, Db = voiced ? db : Double.NaN });
             if (tail.Peek().Ms > frameMs - EndGuard) { v.Status = "終了端の確認中"; return null; }
             var candidate = tail.Dequeue();

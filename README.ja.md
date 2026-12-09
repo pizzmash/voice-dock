@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.1" src="https://img.shields.io/badge/VoiceDock-0.3.1-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
@@ -31,6 +31,8 @@
 ## 話している人を配信に映す
 
 **「OBS オーバーレイ」**でURLをコピーし、OBSの**「ブラウザ」**ソースに貼り付けます。縦横の並び、発話時の強調色、待機中の透明度を変えると、その場で配信画面に反映されます。
+
+OBSを先に起動して表示が空のままの場合は、VoiceDockの起動後にOBSで対象のブラウザソースを選び、**「再読み込み」**を押してください。
 
 オーバーレイは映像専用です。通話音声はOBSの**「アプリケーション音声キャプチャ」**でDiscordを指定するか、PC全体を取り込む**「デスクトップ音声」**を使います。
 

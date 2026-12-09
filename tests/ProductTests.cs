@@ -120,6 +120,12 @@ namespace VoiceDock
         }
         static void TestIntegration(string dir)
         {
+            const string waiting="通話待ち / 復元待ち 1 人。相手と同じ通話に参加すると復元します。";
+            Check(DockWindow.MixerStatus(waiting)=="通話待ち","routine restoration leaked into mixer");
+            Check(DockWindow.MixerStatus("通話待ち / 元の設定 2 人分は次回の接続時に復元します。 / 元のDiscord設定の復元待ちです。")=="通話待ち","other restoration notices");
+            const string error="復元記録を書き込めません。Discordへの設定変更を停止しました。";
+            Check(DockWindow.MixerStatus(waiting+" / "+error+" 退出者の設定は再参加時に復元します。 / OBS の接続キーを再作成しました。")
+                =="通話待ち / "+error+" / OBS の接続キーを再作成しました。","preserve actionable warnings");
             using(var studio=new Studio(dir,false, demo=>demo?(IVoiceInput)new DemoInput():new EmptyInput()))
             {
                 using(var client=new WebClient())

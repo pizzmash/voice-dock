@@ -157,18 +157,70 @@ namespace VoiceDock
             return Ui.Button(Localize.T("デモで試す"),delegate{studio.SetDemo(true);Navigate(Localize.T("ミキサー"));});
         }
         void OpenMicSettings(){Navigate(Localize.T("設定"));micSection.BringIntoView();}
+        bool ConfirmDefaultsReset(){
+            var dialog=new Window{
+                Owner=this,Title=Localize.T("初期設定にリセットしますか？"),
+                WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,
+                Width=398,SizeToContent=SizeToContent.Height,FontFamily=FontFamily,FontSize=13,
+                AllowsTransparency=true,Background=Brushes.Transparent
+            };
+            var cancel=Ui.Button(Localize.T("キャンセル"),()=>dialog.DialogResult=false);
+            cancel.IsCancel=true;
+            var confirm=Ui.Button(Localize.T("リセットして保存"),()=>dialog.DialogResult=true);
+            confirm.Background=confirm.BorderBrush=Ui.B("#ED4245");
+            confirm.Foreground=Ui.B("#160609");
+            var buttons=Ui.Row(cancel,confirm.Margin(9));
+            buttons.HorizontalAlignment=HorizontalAlignment.Right;
+            dialog.Content=Ui.Box(Ui.Col(Ui.Text(dialog.Title,17,Ui.Ink,true),
+                Ui.Wrapped(Localize.T("編集中の変更は破棄されます。")).Margin(0,10),
+                buttons.Margin(0,22)),"#26272F",22,12);
+            dialog.Loaded+=delegate{cancel.Focus();};
+            return dialog.ShowDialog()==true;
+        }
         void BuildSettings(){
             var c=studio.Defaults;
             var on=new CheckBox{Content=Localize.T("自動音量補正を有効にする"),IsChecked=c.Auto};
             var target=new Slider{Minimum=-40,Maximum=-8,Value=c.TargetDb,Width=180};Ui.Name(target,Localize.T("初期目標レベル"));
             var trim=new Slider{Minimum=-60,Maximum=24,Value=c.ManualDb,Width=180};Ui.Name(trim,Localize.T("初期手動調整"));
             var t=Ui.Text(c.TargetDb+" dBFS");var m=Ui.Text(c.ManualDb+" dB");
-            target.ValueChanged+=delegate{t.Text=target.Value.ToString("0")+" dBFS";};trim.ValueChanged+=delegate{m.Text=trim.Value.ToString("+0;-0;0")+" dB";};
-            var saved=Ui.Text("",12,Ui.Green);
-            var save=Ui.Button(Localize.T("初期設定を保存"),delegate{var v=studio.Defaults;v.Auto=on.IsChecked==true;v.TargetDb=target.Value;v.ManualDb=trim.Value;studio.SetDefaults(v);saved.Text=Localize.T("保存しました");},0xE74E);
+            var failure=Ui.Wrapped(Localize.T("保存できませんでした。もう一度お試しください。"));
+            failure.Foreground=Ui.B("#FF878A");failure.Visibility=Visibility.Collapsed;
+            var save=new Button{Content=Localize.T("保存"),MinWidth=82};
+            Ui.Name(save,Localize.T("保存"));
+            Action refresh=delegate{
+                t.Text=target.Value.ToString("0")+" dBFS";
+                m.Text=trim.Value.ToString("+0;-0;0")+" dB";
+                bool dirty=on.IsChecked!=c.Auto || target.Value!=c.TargetDb || trim.Value!=c.ManualDb;
+                save.IsEnabled=dirty;
+                save.Background=Ui.B(dirty?"#BCB0EF":"#313239");
+                save.Foreground=Ui.B(dirty?"#211A36":Ui.Ink);
+                save.Cursor=dirty?System.Windows.Input.Cursors.Hand:System.Windows.Input.Cursors.Arrow;
+            };
+            Action<ChannelSettings> commit=value=>{
+                if(!studio.SetDefaults(value)){failure.Visibility=Visibility.Visible;return;}
+                failure.Visibility=Visibility.Collapsed;
+                c=studio.Defaults;
+                on.IsChecked=c.Auto;target.Value=c.TargetDb;trim.Value=c.ManualDb;
+                refresh();
+            };
+            target.ValueChanged+=delegate{refresh();};trim.ValueChanged+=delegate{refresh();};
+            on.Checked+=delegate{refresh();};on.Unchecked+=delegate{refresh();};
+            save.Click+=delegate{
+                var v=studio.Defaults;v.Auto=on.IsChecked==true;v.TargetDb=target.Value;v.ManualDb=trim.Value;
+                commit(v);
+            };
+            var reset=Ui.Button(Localize.T("初期設定にリセット"),delegate{
+                if(!ConfirmDefaultsReset())return;
+                var initial=new ChannelSettings();
+                var v=studio.Defaults;v.Auto=initial.Auto;v.TargetDb=initial.TargetDb;v.ManualDb=initial.ManualDb;
+                commit(v);
+            });
+            reset.Background=Brushes.Transparent;reset.BorderBrush=Ui.B("#ED4245");reset.Foreground=Ui.B("#FF878A");
+            refresh();
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("参加者の初期設定"),17,Ui.Ink,true),on.Margin(0,14),
                 Ui.Row(Ui.Text(Localize.T("目標レベル")),target.Margin(12),t).Margin(0,12),Ui.Row(Ui.Text(Localize.T("手動調整　")),trim.Margin(12),m),
-                Ui.Row(save,saved.Margin(8)).Margin(0,10))));
+                Ui.Row(save,reset.Margin(9)).Margin(0,10),failure.Margin(0,6))));
             BuildMicSettings();
             const string run=@"Software\Microsoft\Windows\CurrentVersion\Run";
             var startup=new CheckBox{Content=Localize.T("Windows サインイン時に通知領域で起動")};
@@ -242,7 +294,7 @@ namespace VoiceDock
                 Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12);settings.Children.Add(micSection);
         }
         void BuildAbout(){
-            about.Children.Add(Ui.Box(Ui.Col(Ui.Row(new Image{Source=Icon,Width=52,Height=52},Ui.Col(Ui.Text("VoiceDock",24,Ui.Ink,true),Ui.Text("Version 0.3.0   ·   Windows x64",12,Ui.Muted)).Margin(14)),
+            about.Children.Add(Ui.Box(Ui.Col(Ui.Row(new Image{Source=Icon,Width=52,Height=52},Ui.Col(Ui.Text("VoiceDock",24,Ui.Ink,true),Ui.Text("Version 0.3.1   ·   Windows x64",12,Ui.Muted)).Margin(14)),
                 Ui.Wrapped(Localize.T("Discord の通話音量を単独発話から推定し、参加者ごとの音量設定に反映します。")).Margin(0,14))));
             about.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("接続の診断"),16,Ui.Ink,true),detailStatus.Margin(0,10))).Margin(0,12));
         }
@@ -258,12 +310,23 @@ namespace VoiceDock
             if(rpc.Contains("接続待機"))return "再接続中";
             return "接続を確認中";
         }
+        internal static string MixerStatus(string diagnostic){
+            // Keep routine recovery details in About, including when a real error
+            // and a participant's pending restoration share one status segment.
+            if(!diagnostic.Contains("復元"))return diagnostic;
+            return String.Join(" / ",diagnostic.Split(new[]{" / "},StringSplitOptions.RemoveEmptyEntries)
+                .Select(s=>s.Replace("退出者の設定は再参加時に復元します。","").Trim())
+                .Where(s=>s.Length>0 && !s.StartsWith("復元待ち ",StringComparison.Ordinal)
+                    && s!="元のDiscord設定の復元待ちです。"
+                    && !(s.StartsWith("元の設定 ",StringComparison.Ordinal) && s.EndsWith("人分は次回の接続時に復元します。",StringComparison.Ordinal))));
+        }
         internal void Update(){
             micStatus.Text = Localize.T(studio.MicStatus);
-            var rows=studio.Snapshot();string raw=studio.SourceStatus;bool demoMode=studio.Demo;
+            var rows=studio.Snapshot();string diagnostic=studio.SourceStatus;
+            string raw=MixerStatus(diagnostic);bool demoMode=studio.Demo;
             string state=Localize.Diagnostic(ConnectionState(raw.Split(new[]{" / "},StringSplitOptions.None)[0],demoMode));
             demo.Visibility=demoMode?Visibility.Visible:Visibility.Collapsed;
-            detailStatus.Text=Localize.Diagnostic(raw);
+            detailStatus.Text=Localize.Diagnostic(diagnostic);
             pauseLabel.Text=studio.PauseLearning?Localize.T("測定を再開"):Localize.T("測定を一時停止");Ui.Name(pause,pauseLabel.Text);
             pause.IsEnabled=rows.Any(r=>!r.Local);
             pause.Visibility=rows.Length==0?Visibility.Collapsed:Visibility.Visible;

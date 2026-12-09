@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.0" src="https://img.shields.io/badge/VoiceDock-0.3.0-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.1" src="https://img.shields.io/badge/VoiceDock-0.3.1-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
@@ -31,6 +31,8 @@ For a live call, open Discord desktop, choose **Connect to Discord** in VoiceDoc
 ## Put the speakers on stream
 
 Copy the URL from **OBS overlay** into an OBS **Browser** source. Pick a layout, set the highlight color, or fade quiet participants. Changes appear in the scene as you edit.
+
+If OBS starts first and the overlay stays blank, start VoiceDock, select the browser source in OBS and click **Refresh**.
 
 The overlay is silent. For the call audio, add **Application Audio Capture** and select Discord, or use **Desktop Audio** to capture the whole PC.
 
