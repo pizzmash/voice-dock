@@ -2,5 +2,5 @@
 [assembly: AssemblyTitle("VoiceDock")]
 [assembly: AssemblyDescription("Discord voice level control and OBS speaker overlay")]
 [assembly: AssemblyProduct("VoiceDock")]
-[assembly: AssemblyVersion("0.3.2.0")]
-[assembly: AssemblyFileVersion("0.3.2.0")]
+[assembly: AssemblyVersion("0.3.3.0")]
+[assembly: AssemblyFileVersion("0.3.3.0")]

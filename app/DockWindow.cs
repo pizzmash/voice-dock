@@ -272,7 +272,9 @@ namespace VoiceDock
                     if (names.Count == 0 || !choose.IsVisible || !IsActive) return;
                     var menu = new ContextMenu { PlacementTarget = choose,
                         Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                        MinWidth = microphone.ActualWidth, Background = Ui.B(Ui.Paper), Foreground = Ui.B(Ui.Ink) };
+                        MinWidth = microphone.ActualWidth };
+                    if (!SystemParameters.HighContrast)
+                        menu.Style = (Style)FindResource("ObsInputMenu");
                     foreach (string inputName in names) {
                         string selection = inputName;
                         var item = new MenuItem { Header = selection, IsCheckable = true, IsChecked = selection == microphone.Text };
@@ -308,7 +310,7 @@ namespace VoiceDock
                 Ui.Row(apply,micStatus.Margin(8)).Margin(0,10),error)).Margin(0,12);settings.Children.Add(micSection);
         }
         void BuildAbout(){
-            about.Children.Add(Ui.Box(Ui.Col(Ui.Row(new Image{Source=Icon,Width=52,Height=52},Ui.Col(Ui.Text("VoiceDock",24,Ui.Ink,true),Ui.Text("Version 0.3.2   ·   Windows x64",12,Ui.Muted)).Margin(14)),
+            about.Children.Add(Ui.Box(Ui.Col(Ui.Row(new Image{Source=Icon,Width=52,Height=52},Ui.Col(Ui.Text("VoiceDock",24,Ui.Ink,true),Ui.Text("Version 0.3.3   ·   Windows x64",12,Ui.Muted)).Margin(14)),
                 Ui.Wrapped(Localize.T("Discord の通話音量を単独発話から推定し、参加者ごとの音量設定に反映します。")).Margin(0,14))));
             about.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("接続の診断"),16,Ui.Ink,true),detailStatus.Margin(0,10))).Margin(0,12));
         }

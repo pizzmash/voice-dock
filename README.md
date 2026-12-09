@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.2" src="https://img.shields.io/badge/VoiceDock-0.3.2-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.3" src="https://img.shields.io/badge/VoiceDock-0.3.3-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
