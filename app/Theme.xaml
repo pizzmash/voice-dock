@@ -26,12 +26,17 @@
     <Setter Property="ItemContainerStyle" Value="{StaticResource ObsInputItem}"/>
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="ContextMenu">
-        <Border Background="#28282D" BorderBrush="#414148" BorderThickness="1" CornerRadius="8" Padding="8">
-          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+        <Border x:Name="panel" Background="#28282D" BorderBrush="#414148" BorderThickness="1" CornerRadius="8" Padding="8">
+          <ScrollViewer x:Name="inputs" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                         Focusable="False" CanContentScroll="False">
             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
           </ScrollViewer>
         </Border>
+        <ControlTemplate.Triggers>
+          <Trigger SourceName="inputs" Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+            <Setter TargetName="panel" Property="Padding" Value="8,8,0,8"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
       </ControlTemplate>
     </Setter.Value></Setter>
   </Style>
