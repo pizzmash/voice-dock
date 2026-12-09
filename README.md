@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.1" src="https://img.shields.io/badge/VoiceDock-0.3.1-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.2" src="https://img.shields.io/badge/VoiceDock-0.3.2-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
@@ -41,6 +41,8 @@ The overlay is silent. For the call audio, add **Application Audio Capture** and
 ## Match your stream microphone to the call
 
 Enable the server under **Tools → WebSocket Server Settings** in OBS. In VoiceDock **Settings**, enable **Automatically level the stream microphone**, enter the local OBS port and password, choose your microphone with **Select from OBS**, then select **Apply**. You can also type the input name.
+
+![Settings for participant defaults and automatic stream microphone leveling.](assets/en/settings.png)
 
 During your Discord speaking turns, VoiceDock measures the filtered microphone and moves its OBS fader toward the default participant target. Pausing measurement, entering demo mode or leaving the call suspends adjustment. Disabling the feature or quitting leaves the fader at its last position.
 

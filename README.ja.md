@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-34534b?style=flat-square">
-  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.1" src="https://img.shields.io/badge/VoiceDock-0.3.1-f59c76?style=flat-square"></a>
+  <a href="https://github.com/pizzmash/voice-dock/releases/latest/download/VoiceDock-Setup.exe"><img alt="VoiceDock 0.3.2" src="https://img.shields.io/badge/VoiceDock-0.3.2-f59c76?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-39785f?style=flat-square"></a>
 </p>
 
@@ -41,6 +41,8 @@ OBSを先に起動して表示が空のままの場合は、VoiceDockの起動�
 ## 配信で自分の声もそろえる
 
 OBS の「ツール」→「WebSocket サーバー設定」でサーバーを有効にします。VoiceDock の「設定」で「配信マイクの自動調整」をオンにし、OBS のポートとパスワードを入力し、「OBS から選択」でマイクを選んで「適用」を押します。入力名は手入力もできます。
+
+![設定画面。参加者の初期設定と配信マイクの自動調整。](assets/settings.png)
 
 Discord が自分の発話を検出している間、VoiceDock はマイクのフィルター適用後の音量を測り、「参加者の初期設定」の目標レベルに合わせます。変更するのは OBS のマイクフェーダーだけです。測定の一時停止中・デモ中・通話外は調整を休止します。無効化や終了後は最後のフェーダー位置が残ります。
 
