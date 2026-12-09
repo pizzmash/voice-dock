@@ -52,6 +52,6 @@ From the repository root on Windows, run:
 build.cmd test
 ```
 
-This builds `dist\VoiceDock.exe` and runs the product tests. For a closer look at the implementation, see the [architecture](DESKTOP-PLAN.md) and [test notes](PRODUCT-STATUS.md) (Japanese).
+This builds `dist\VoiceDock.exe` and runs the product tests. For a closer look at the implementation, see the [architecture](docs/DESKTOP-PLAN.md) and [test notes](docs/PRODUCT-STATUS.md) (Japanese).
 
 Publishing a GitHub Release builds the tagged source on Windows and attaches the portable executable and installer to that release.

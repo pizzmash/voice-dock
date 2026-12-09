@@ -1,28 +1,29 @@
-# VoiceDock
+# Discord Bot 受信 PoC
 
-Discord 通話の参加者ごとの音量を整え、補正した音声を OBS に渡す Windows アプリの開発用リポジトリです。現在は Phase 0 の受信検証段階です。
+VoiceDock の Phase 0 で、Discord 通話から参加者ごとの音声を受信できるか検証したときの記録です。
 
 現在の製品方針と検証課題は[既存通話のローカル連携調査](../LOCAL-CALLS.md)に記録しています。
 
-[WebRTC・UI Automation の追加実験と方式別評価](RESULTS.md)に、合成通話の実測値と実Discordで未確認の点をまとめました。
+[WebRTC・UI Automation の追加実験と方式別評価](../RESULTS.md)に、合成通話の実測値と実Discordで未確認の点をまとめました。
 
-[実通話の診断手順](CALL-CHECK.md) ・ [Webとデスクトップの音声処理経路](VOICE-PATH.md)
+[実通話の診断手順](../CALL-CHECK.md) ・ [Webとデスクトップの音声処理経路](../VOICE-PATH.md)
 
 ## 保留中の Bot 受信 PoC
 
 同じサーバー音声チャンネルに検証用 Bot が参加し、参加者ごとに Opus を購読してローカルで PCM に復号する CLI です。発話開始・終了と参加・退出を追跡し、1 秒ごとに人数と復号パケット数を出力します。ID・表示名・アバター URL はメモリ内で扱います。音声の書き出し、送信、スピーカー再生はありません。
 
-Windows の Node.js 24 LTS と npm を使用し、このフォルダーで実行します。音声ライブラリのネイティブ依存があるので npm ci は実行先の OS で行います。
+Windows の Node.js 24 LTS と npm を使用し、リポジトリのルートから次のコマンドを順に実行します。音声ライブラリのネイティブ依存があるので npm ci は実行先の OS で行います。
 
 ```powershell
+cd research/bot-probe
 npm ci --ignore-scripts
-node --test probe.test.js
+npm test
 ```
 
 ## サーバー通話での受信検証
 
 1. 自分で管理するテストサーバーと Bot アプリを用意します。Bot を bot スコープで招待し、対象の通常の音声チャンネルに「チャンネルを見る」「接続」の権限を与えます。参加者に受信検証の内容を伝えてください。
-2. 検証用 PowerShell セッションで次を実行します。トークンは開発用 Bot のものを手元で入力します。終了時に環境変数を消去します。
+2. 検証用 PowerShell セッションで、同じフォルダーから次を実行します。トークンは開発用 Bot のものを手元で入力します。終了時に環境変数を消去します。
 
 ```powershell
 $secret = Read-Host 'Bot token' -AsSecureString

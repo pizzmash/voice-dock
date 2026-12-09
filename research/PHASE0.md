@@ -15,7 +15,7 @@
 
 ## PoC の技術選択
 
-既存通話で個別音声を得る仮説を最短で検証するため、Node.js、discord.js、@discordjs/voice、opusscript を使用した。依存バージョンは package-lock.json に記録する。Windows 製品版の DSP や UI の技術選択は保留する。サーバー用 Bot は自分の PC 上で動かし、外部中継・保存を行わない。通常のユーザーアカウントの自動操作やクライアント改変は設計に含めない。公開配布前には開発者規約・ポリシー、SDK の利用条件、依存ライセンス、参加者への通知とデータ利用目的を改めて確認する。
+既存通話で個別音声を得る仮説を最短で検証するため、Node.js、discord.js、@discordjs/voice、opusscript を使用した。依存バージョンは [Bot 検証用の package-lock.json](bot-probe/package-lock.json) に記録する。Windows 製品版の DSP や UI の技術選択は保留する。サーバー用 Bot は自分の PC 上で動かし、外部中継・保存を行わない。通常のユーザーアカウントの自動操作やクライアント改変は設計に含めない。公開配布前には開発者規約・ポリシー、SDK の利用条件、依存ライセンス、参加者への通知とデータ利用目的を改めて確認する。
 
 [Discord Voice と DAVE](https://docs.discord.com/developers/topics/voice-connections) · [OSS の受信サポート範囲](https://discord.js.org/docs/packages/voice/main) · [ユーザー指定購読 API](https://discord.js.org/docs/packages/voice/main/VoiceReceiver:Class) · [Discord Developer Policy](https://support-dev.discord.com/hc/en-us/articles/8563934450327-Discord-Developer-Policy) · [Discord Developer Terms](https://support-dev.discord.com/hc/en-us/articles/8562894815383-Discord-Developer-Terms-of-Service)
 
