@@ -77,7 +77,6 @@ namespace VoiceDock {
             {"保存できませんでした。もう一度お試しください。", "Could not save. Please try again."},
             {"参加者の初期設定", "Participant defaults"},
             {"目標レベル", "Target level"},
-            {"手動調整　", "Manual trim"},
             {"Windows サインイン時に通知領域で起動", "Start in the system tray when I sign in"},
             {"Windows の起動設定を保存できませんでした。", "Could not save the Windows startup setting."},
             {"起動と常駐", "Startup and tray"},

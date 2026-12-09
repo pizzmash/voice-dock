@@ -12,7 +12,7 @@ namespace VoiceDock
     internal static class Ui
     {
         internal const string Ink="#EDEDF1", Muted="#B6B6C2", Canvas="#1D1E23", Paper="#24252C", Line="#393A42",
-            Green="#80CBAA", Mint="#393540", Dark="#14151A", Rail="#303138", Coral="#FF9A71";
+            Green="#80CBAA", Dark="#14151A", Rail="#303138", Coral="#FF9A71";
         static readonly System.Collections.Generic.Dictionary<string,Brush> brushes=new System.Collections.Generic.Dictionary<string,Brush>();
         internal static Brush B(string value){
             Brush existing;if(brushes.TryGetValue(value,out existing))return existing;

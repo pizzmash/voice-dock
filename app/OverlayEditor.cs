@@ -38,7 +38,14 @@ namespace VoiceDock
             Children.Add(Ui.Box(Ui.Col(Ui.Row(Ui.Text(Localize.T("ブラウザソース URL"),13,Ui.Ink,true),copied.Margin(10)),urls.Margin(0,7),hint.Margin(0,7)),Ui.Paper,14).Margin(0,10));
             var top=Ui.Columns(-1,-1);
             var vertical=Ui.Button(Localize.T("縦並び"),delegate{Set("layout","column");});var horizontal=Ui.Button(Localize.T("横並び"),delegate{Set("layout","row");});
-            Action mark=delegate{vertical.Background=Ui.B(values["layout"]=="column"?Ui.Mint:Ui.Paper);horizontal.Background=Ui.B(values["layout"]=="row"?Ui.Mint:Ui.Paper);};
+            vertical.BorderThickness=horizontal.BorderThickness=new Thickness(0);
+            Action mark=delegate{
+                bool column=values["layout"]=="column";
+                vertical.Background=Ui.B(column?Ui.Rail:Ui.Paper);
+                horizontal.Background=Ui.B(column?Ui.Paper:Ui.Rail);
+                vertical.Foreground=Ui.B(column?Ui.Ink:Ui.Muted);
+                horizontal.Foreground=Ui.B(column?Ui.Muted:Ui.Ink);
+            };
             vertical.Click+=delegate{mark();};horizontal.Click+=delegate{mark();};mark();
             Ui.At(top,Ui.Col(Ui.Text(Localize.T("レイアウト"),12,Ui.Muted),Ui.Row(vertical,horizontal.Margin(5)).Margin(0,5)),0);
             var colors=Ui.Row();var custom=new TextBox{Text=values["color"],Width=104};Ui.Name(custom,Localize.T("強調色の16進表記"));

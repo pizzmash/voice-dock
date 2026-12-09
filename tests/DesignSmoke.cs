@@ -106,6 +106,11 @@ namespace VoiceDock
                     var port=Children<TextBox>(w).First(p=>p.IsVisible && p.Text=="4455");
                     if(pwd.Background.ToString()!=port.Background.ToString() || pwd.Foreground.ToString()!=port.Foreground.ToString())
                         throw new Exception("Password field does not match the dark input theme");
+                    if(art!=null){
+                        w.Height=920;
+                        Pump(120);
+                        Save(w,Path.Combine(art,"settings.png"));
+                    }
                     w.Height=650;Pump(120);
                     var scroll=Children<ScrollViewer>(w).First(v=>v.IsVisible && v.ScrollableHeight>0);
                     var bar=Children<ScrollBar>(scroll).First(b=>b.IsVisible && b.Orientation==Orientation.Vertical);
@@ -113,7 +118,6 @@ namespace VoiceDock
                     if(handle.Template.FindName("handle",handle)==null)throw new Exception("Settings scrollbar theme missing");
                     scroll.ScrollToEnd();Pump(120);
                     if(scroll.VerticalOffset<=0 || bar.Value!=scroll.VerticalOffset)throw new Exception("Settings scrollbar failed to scroll");
-                    if(art!=null)Save(w,Path.Combine(art,"settings.png"));
                     w.Navigate(Localize.T("アプリ情報"));Pump(120);
                     w.Close();if(w.IsVisible)throw new Exception("Window did not go to tray");
                     w.Restore();Pump(120);if(!w.IsVisible)throw new Exception("Window did not restore");

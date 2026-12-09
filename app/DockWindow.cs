@@ -178,11 +178,22 @@ namespace VoiceDock
             dialog.Loaded+=delegate{cancel.Focus();};
             return dialog.ShowDialog()==true;
         }
+        static Grid DefaultAdjustment(string label, Slider slider, TextBlock value){
+            var row=Ui.Columns(92,250,86);
+            row.HorizontalAlignment=HorizontalAlignment.Left;
+            row.Height=30;
+            value.HorizontalAlignment=HorizontalAlignment.Right;
+            value.FontWeight=FontWeights.SemiBold;
+            Ui.At(row,Ui.Text(label),0);
+            Ui.At(row,slider,1);
+            Ui.At(row,value,2);
+            return row;
+        }
         void BuildSettings(){
             var c=studio.Defaults;
             var on=new CheckBox{Content=Localize.T("自動音量補正を有効にする"),IsChecked=c.Auto};
-            var target=new Slider{Minimum=-40,Maximum=-8,Value=c.TargetDb,Width=180};Ui.Name(target,Localize.T("初期目標レベル"));
-            var trim=new Slider{Minimum=-60,Maximum=24,Value=c.ManualDb,Width=180};Ui.Name(trim,Localize.T("初期手動調整"));
+            var target=new Slider{Minimum=-40,Maximum=-8,Value=c.TargetDb};Ui.Name(target,Localize.T("初期目標レベル"));
+            var trim=new Slider{Minimum=-60,Maximum=24,Value=c.ManualDb};Ui.Name(trim,Localize.T("初期手動調整"));
             var t=Ui.Text(c.TargetDb+" dBFS");var m=Ui.Text(c.ManualDb+" dB");
             var failure=Ui.Wrapped(Localize.T("保存できませんでした。もう一度お試しください。"));
             failure.Foreground=Ui.B("#FF878A");failure.Visibility=Visibility.Collapsed;
@@ -216,10 +227,13 @@ namespace VoiceDock
                 var v=studio.Defaults;v.Auto=initial.Auto;v.TargetDb=initial.TargetDb;v.ManualDb=initial.ManualDb;
                 commit(v);
             });
-            reset.Background=Brushes.Transparent;reset.BorderBrush=Ui.B("#ED4245");reset.Foreground=Ui.B("#FF878A");
+            reset.Background=Ui.B(Ui.Rail);
+            reset.BorderThickness=new Thickness(0);
+            reset.Foreground=Ui.B("#F87E7A");
             refresh();
             settings.Children.Add(Ui.Box(Ui.Col(Ui.Text(Localize.T("参加者の初期設定"),17,Ui.Ink,true),on.Margin(0,14),
-                Ui.Row(Ui.Text(Localize.T("目標レベル")),target.Margin(12),t).Margin(0,12),Ui.Row(Ui.Text(Localize.T("手動調整　")),trim.Margin(12),m),
+                DefaultAdjustment(Localize.T("目標レベル"),target,t).Margin(0,6),
+                DefaultAdjustment(Localize.T("手動調整"),trim,m),
                 Ui.Row(save,reset.Margin(9)).Margin(0,10),failure.Margin(0,6))));
             BuildMicSettings();
             const string run=@"Software\Microsoft\Windows\CurrentVersion\Run";
