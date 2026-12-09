@@ -272,7 +272,9 @@ namespace VoiceDock
                     if (names.Count == 0 || !choose.IsVisible || !IsActive) return;
                     var menu = new ContextMenu { PlacementTarget = choose,
                         Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                        MinWidth = microphone.ActualWidth, Background = Ui.B(Ui.Paper), Foreground = Ui.B(Ui.Ink) };
+                        MinWidth = microphone.ActualWidth };
+                    if (!SystemParameters.HighContrast)
+                        menu.Style = (Style)FindResource("ObsInputMenu");
                     foreach (string inputName in names) {
                         string selection = inputName;
                         var item = new MenuItem { Header = selection, IsCheckable = true, IsChecked = selection == microphone.Text };
