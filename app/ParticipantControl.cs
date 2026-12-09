@@ -137,6 +137,9 @@ namespace VoiceDock
                 else if(studio.PauseLearning)status=Localize.T("測定を一時停止中");
                 else {db=studio.MicLevel;if(double.IsNaN(db))status=Localize.T(studio.MicStatus);}
             }
+            if(!v.Local && Double.IsNaN(db) && !String.IsNullOrEmpty(v.Measurement))
+                status=Localize.T(v.Measurement);
+            level.ToolTip=status;
             meter.Visibility=status==null?Visibility.Visible:Visibility.Collapsed;
             meter.Update(db);level.Text=status??(Double.IsNaN(db)?Localize.T("未測定"):db.ToString("0.0")+" dBFS");
             bool agc=v.Local||v.Settings.Auto;

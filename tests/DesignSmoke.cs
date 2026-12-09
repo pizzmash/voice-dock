@@ -74,6 +74,34 @@ namespace VoiceDock
                     if(preview==null)throw new Exception("Overlay preview did not switch to horizontal layout");
                     if(art!=null){preview.BringIntoView();Pump(120);Save(w,Path.Combine(art,"overlay.png"));}
                     w.Navigate(Localize.T("設定"));Pump(120);
+                    Func<string,Button> findButton=label=>Children<Button>(w).Single(b=>b.IsVisible && Equals(b.Content,Localize.T(label)));
+                    var saveDefaults=findButton("保存");
+                    var resetDefaults=findButton("初期設定にリセット");
+                    var target=Children<Slider>(w).Single(s=>s.IsVisible && s.Minimum==-40);
+                    var toggle=Children<CheckBox>(w).Single(s=>Equals(s.Content,Localize.T("自動音量補正を有効にする")));
+                    if(saveDefaults.IsEnabled)throw new Exception("Initial save enabled");
+                    target.Value=-28;
+                    if(!saveDefaults.IsEnabled)throw new Exception("Target edit not detected");
+                    target.Value=-22;
+                    if(saveDefaults.IsEnabled)throw new Exception("Reverted edit still dirty");
+                    toggle.IsChecked=false;
+                    if(!saveDefaults.IsEnabled)throw new Exception("Toggle edit not detected");
+                    target.Value=-28;
+                    saveDefaults.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if(saveDefaults.IsEnabled || studio.Defaults.TargetDb!=-28)throw new Exception("Save failed");
+                    target.Value=-30;
+                    foreach(bool accept in new[]{false,true}){
+                        w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(delegate{
+                            var dialog=w.OwnedWindows.Cast<Window>().Single();
+                            var button=Children<Button>(dialog).Single(b=>Equals(b.Content,Localize.T(accept?"リセットして保存":"キャンセル")));
+                            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        }));
+                        resetDefaults.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        var persisted=new SettingsFile(data).Data.Defaults;
+                        if(target.Value!=(accept?-22:-30) || saveDefaults.IsEnabled==accept ||
+                           persisted.TargetDb!=(accept?-22:-28) || persisted.Auto!=accept)
+                            throw new Exception("Reset dialog failed: "+accept);
+                    }
                     var pwd=Children<PasswordBox>(w).Single(p=>p.IsVisible);
                     var port=Children<TextBox>(w).First(p=>p.IsVisible && p.Text=="4455");
                     if(pwd.Background.ToString()!=port.Background.ToString() || pwd.Foreground.ToString()!=port.Foreground.ToString())

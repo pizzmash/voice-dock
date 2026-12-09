@@ -34,7 +34,8 @@ namespace VoiceDock
             launch=Ui.Button(Localize.T("ブラウザーで確認"),delegate{if(address.Text.Length>0)System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(studio.ObsUrl+"/overlay"){UseShellExecute=true});});
             address.ToolTip=Localize.T("「URL をコピー」で OBS に貼り付ける完全な URL を取得します。");
             var urls=Ui.Columns(-1,0,0);Ui.At(urls,Ui.Box(address,Ui.Canvas,8,5),0);Ui.At(urls,copy.Margin(8),1);Ui.At(urls,launch.Margin(8),2);Ui.Name(address,Localize.T("オーバーレイ URL"));
-            Children.Add(Ui.Box(Ui.Col(Ui.Row(Ui.Text(Localize.T("ブラウザソース URL"),13,Ui.Ink,true),copied.Margin(10)),urls.Margin(0,7)),Ui.Paper,14).Margin(0,10));
+            var hint=Ui.Wrapped(Localize.T("OBS に表示されない場合は、OBS でブラウザソースを選び「再読み込み」を押してください。"));
+            Children.Add(Ui.Box(Ui.Col(Ui.Row(Ui.Text(Localize.T("ブラウザソース URL"),13,Ui.Ink,true),copied.Margin(10)),urls.Margin(0,7),hint.Margin(0,7)),Ui.Paper,14).Margin(0,10));
             var top=Ui.Columns(-1,-1);
             var vertical=Ui.Button(Localize.T("縦並び"),delegate{Set("layout","column");});var horizontal=Ui.Button(Localize.T("横並び"),delegate{Set("layout","row");});
             Action mark=delegate{vertical.Background=Ui.B(values["layout"]=="column"?Ui.Mint:Ui.Paper);horizontal.Background=Ui.B(values["layout"]=="row"?Ui.Mint:Ui.Paper);};

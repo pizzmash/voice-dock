@@ -92,6 +92,20 @@ namespace VoiceDock
             Check(muted.Writes==0 && muted.Engine.View("2").LastMeasuredMs<0,"muted zero remains zero");
             var impulse = new Sound(); impulse.Speakers("2"); impulse.Run(5000,-2);
             Check(impulse.Writes==0 && impulse.Engine.View("2").LastMeasuredMs<0,"clipping excluded");
+            var speech=new Sound(); speech.Settings.Auto=false; speech.Speakers("2");
+            var hiss=new float[960];
+            for(int i=0;i<hiss.Length;i++)hiss[i]=i%2==0?.05f:-.05f;
+            for(int i=0;i<200;i++){
+                speech.Engine.Measure(speech.Ms,hiss,id=>speech.Settings,id=>100);
+                speech.Ms+=20;
+            }
+            Check(speech.Engine.View("2").LastMeasuredMs<0,"noise alone must not count");
+            for(int i=0;i<20;i++){
+                speech.Run(160,-29);
+                speech.Engine.Measure(speech.Ms,hiss,id=>speech.Settings,id=>100);
+                speech.Ms+=20;
+            }
+            Check(Math.Abs(speech.Engine.View("2").EstimateDb+29)<1.2,"brief noisy frames must not erase clean speech");
         }
 
         static void LongRun()

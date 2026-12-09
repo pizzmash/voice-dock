@@ -67,9 +67,17 @@ namespace VoiceDock
         public string SourceStatus { get { return sourceStatus + (String.IsNullOrEmpty(obs.Notice) ? "" : " / "+obs.Notice) + (String.IsNullOrEmpty(fault) ? "" : " / "+fault) +
             (String.IsNullOrEmpty(settings.Notice) ? "" : " / "+settings.Notice); } }
         public ChannelSettings Defaults { get { return defaults.Copy(); } }
-        public void SetDefaults(ChannelSettings value)
+        public bool SetDefaults(ChannelSettings value)
         {
-            defaults=value.Normalized(); settings.Data.Defaults=defaults; settings.Save();
+            var next=value.Normalized();
+            settings.Data.Defaults=next;
+            settings.Save();
+            if(!String.IsNullOrEmpty(settings.Notice)){
+                settings.Data.Defaults=defaults;
+                return false;
+            }
+            defaults=next;
+            return true;
         }
         public void SetSettings(string id, ChannelSettings value)
         {
