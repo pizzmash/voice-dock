@@ -52,6 +52,6 @@ Windowsでリポジトリのルートから実行します。
 build.cmd test
 ```
 
-`dist\VoiceDock.exe` を生成し、製品の自動テストを実行します。実装の詳細は[アーキテクチャ](DESKTOP-PLAN.md)と[テスト記録](PRODUCT-STATUS.md)にまとめています。
+`dist\VoiceDock.exe` を生成し、製品の自動テストを実行します。実装の詳細は[アーキテクチャ](docs/DESKTOP-PLAN.md)と[テスト記録](docs/PRODUCT-STATUS.md)にまとめています。
 
 GitHub Release を公開すると、GitHub Actions がそのタグのソースを Windows 上でビルドし、ポータブル版とインストーラーをリリースに添付します。

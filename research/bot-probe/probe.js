@@ -7,7 +7,7 @@ async function run() {
   const token = process.env.VOICEDOCK_BOT_TOKEN;
   const channelId = process.env.VOICEDOCK_CHANNEL_ID;
   if (!token || !/^\d{17,20}$/.test(channelId ?? '')) {
-    console.error('検証用 Bot の環境変数と音声チャンネル ID が必要です。README.md を参照してください。');
+    console.error('検証用 Bot の環境変数と音声チャンネル ID が必要です。research/bot-probe/README.md を参照してください。');
     process.exitCode = 2;
     return;
   }
