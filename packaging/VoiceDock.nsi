@@ -13,10 +13,10 @@ SetCompressor /SOLID zlib
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\VoiceDock"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 
-VIProductVersion "0.3.3.0"
+VIProductVersion "0.3.4.0"
 VIAddVersionKey /LANG=1041 "ProductName" "VoiceDock"
-VIAddVersionKey /LANG=1041 "ProductVersion" "0.3.3"
-VIAddVersionKey /LANG=1041 "FileVersion" "0.3.3.0"
+VIAddVersionKey /LANG=1041 "ProductVersion" "0.3.4"
+VIAddVersionKey /LANG=1041 "FileVersion" "0.3.4.0"
 VIAddVersionKey /LANG=1041 "FileDescription" "VoiceDock セットアップ"
 VIAddVersionKey /LANG=1041 "LegalCopyright" "VoiceDock"
 Name "${APP}"
@@ -117,7 +117,7 @@ install_new:
     System::Call 'shell32::SHChangeNotify(i 0x2000, i 5, w "$SMPROGRAMS\VoiceDock.lnk", p 0)'
     System::Call 'shell32::SHChangeNotify(i 0x2000, i 5, w "$INSTDIR\VoiceDock.exe", p 0)'
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP}"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "0.3.3"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "0.3.4"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${APP}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\${SHELL_ICON},0"

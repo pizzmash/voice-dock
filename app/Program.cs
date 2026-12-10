@@ -29,11 +29,15 @@ namespace VoiceDock
                         return demo?(IVoiceInput)new DemoInput():new AdapterInput("VoiceDock.Pcm.v1."+System.Diagnostics.Process.GetCurrentProcess().SessionId);
                     }:null)){
                         var window=new DockWindow(studio);
-                        if(Array.IndexOf(args,"--tray")>=0)window.Loaded+=delegate{window.Hide();};
+                        app.MainWindow=window;
                         var registration=ThreadPool.RegisterWaitForSingleObject(reopen,delegate{
                             if(!app.Dispatcher.HasShutdownStarted)app.Dispatcher.BeginInvoke(new Action(window.Restore));
                         },null,-1,false);
-                        try{app.Run(window);}finally{registration.Unregister(null);}
+                        try{
+                            // Run(window) schedules Show even for a tray-only sign-in.
+                            if(Array.IndexOf(args,"--tray")>=0)app.Run();
+                            else app.Run(window);
+                        }finally{registration.Unregister(null);}
                     }
                 }catch(Exception e){MessageBox.Show(e.GetBaseException().Message,"VoiceDock",MessageBoxButton.OK,MessageBoxImage.Error);}
             }
