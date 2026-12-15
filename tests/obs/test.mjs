@@ -88,6 +88,8 @@ try {
   assert.equal(await overlay("getComputedStyle(document.querySelector('.voice-avatar')).width"),'80px');
   assert.ok(await overlay("document.querySelector('[data-user-id=a] .voice-avatar').style.backgroundImage.includes('data:image/png;base64,')"));
   assert.equal(await overlay("document.querySelector('[data-user-id=b] .voice-avatar').style.backgroundImage"),'none');
+  // A non-repeating image must cover the transparent 3px border of a silent avatar.
+  assert.equal(await overlay("getComputedStyle(document.querySelector('[data-user-id=b] .voice-avatar')).backgroundOrigin"),'border-box');
   const custom=await page(base+'/overlay?hide=x,%20b&hideSilent=1&names=0&font=31&gap=21&color=%23ff00aa&opacity=0.3&animation=none');
   await until(custom,"document.querySelectorAll('.voice-user').length===1");
   assert.deepEqual(await custom("(()=>{const el=document.querySelector('.voice-user');const css=getComputedStyle(el);return [el.dataset.userId,el.querySelector('.voice-name').hidden,getComputedStyle(el.querySelector('.voice-name')).fontSize,getComputedStyle(el.querySelector('.voice-avatar')).borderTopColor,getComputedStyle(document.querySelector('#roster')).gap,css.getPropertyValue('--quiet').trim(),document.querySelector('#roster').classList.contains('pulse')];})()"),

@@ -7,7 +7,7 @@
 #roster{display:flex;flex-direction:column;gap:var(--g);padding:6px;align-items:flex-start}
 .voice-user{display:flex;align-items:center;gap:8px;opacity:var(--quiet);color:#fff}
 .voice-user.speaking{opacity:1}.voice-avatar{width:var(--s);height:var(--s);border-radius:50%;border:3px solid transparent;
-display:grid;place-items:center;background:#263a45 center/cover no-repeat;font-size:calc(var(--s)*.43);font-weight:600}
+display:grid;place-items:center;background:#263a45 center/cover no-repeat border-box;font-size:calc(var(--s)*.43);font-weight:600}
 .speaking .voice-avatar{border-color:var(--c)}.pulse .speaking .voice-avatar{animation:pulse 1.25s ease-in-out infinite}
 .voice-name{text-shadow:0 1px 4px #000,0 0 8px #111;font-weight:600;font-size:var(--f)}
 @keyframes pulse{50%{box-shadow:0 0 6px var(--c)}}
